@@ -109,6 +109,11 @@
 </footer>
 
 <script>
+// Optional: read the log from a published Google Sheet instead of the list below.
+// Google Sheet > File > Share > Publish to the web > CSV, then paste the link here.
+// Leave it empty and the page uses the built-in sessions list.
+const SHEET_CSV = "";
+
 // Mirrors sessions.json. Maxes are computed from the heaviest set on record —
 // no separate "1RM test" is needed; the highest completed weight is the RPE 10.
 const DATA = {
@@ -252,7 +257,7 @@ function liftSection(lift) {
     };
   });
 
-  const rangeRows = range.map(x => `<tr${x.rpe === 7 ? ' class="hi" : ''}>
+  const rangeRows = range.map(x => `<tr${x.rpe === 7 ? ' class="hi"' : ''}>
       <td><b>RPE ${x.rpe}</b> — ${x.label}</td>
       <td>${Math.round(x.kg.total / maxKg * 100)}%</td>
       <td>${fmt(x.kg.total)} kg</td><td class="mono">${x.kg.combo.map(fmt).join(" + ")}</td>
@@ -336,20 +341,66 @@ function liftSection(lift) {
   </section>`;
 }
 
-document.getElementById("updated").textContent = DATA.updated;
-document.getElementById("sections").innerHTML = DATA.lifts.map(liftSection).join("");
-document.getElementById("accessoryRows").innerHTML =
-  DATA.sessions.filter(s => !DATA.lifts.some(l => l.name === s.lift))
-    .sort((a, b) => b.date.localeCompare(a.date))
-    .map(s => {
-      const top = Math.max(...s.kg);
-      const cKg = loadable(top, DATA.bar.kg, DATA.plates.kg);
-      const cLb = loadable(toLb(cKg.total), DATA.bar.lb, DATA.plates.lb);
-      return `<tr><td>${s.date}</td><td>${s.lift}</td><td class="mono">${s.sets}×${s.reps}</td>
-        <td class="mono">${cKg.combo.map(fmt).join(" + ")} <span style="color:var(--muted)">(${fmt(cKg.per)})</span></td>
-        <td class="mono">${cLb.combo.map(fmt).join(" + ")} <span style="color:var(--muted)">(${fmt(cLb.per)})</span></td></tr>`;
-    })
-    .join("");
+function parseCsv(text) {
+  const lines = text.trim().split(/\r?\n/);
+  if (lines.length < 2) return [];
+  const head = lines[0].split(",").map(h => h.trim().toLowerCase());
+  return lines.slice(1).map(line => {
+    const cells = line.split(",").map(c => c.trim());
+    const row = {};
+    head.forEach((h, i) => row[h] = cells[i] || "");
+    return row;
+  });
+}
+
+// Sheet columns: date, lift, variation, sets, reps, set_kg
+// For a ramp, write the per-set weights separated by | , e.g. 70|75|80|85
+function toSession(row) {
+  const kg = (row.set_kg || row.kg || "").split("|").map(Number).filter(n => isFinite(n));
+  return {
+    date: row.date,
+    lift: row.lift,
+    variation: row.variation || "unspecified",
+    sets: Number(row.sets) || 1,
+    reps: Number(row.reps) || 1,
+    kg: kg.length ? kg : []
+  };
+}
+
+async function loadSessions() {
+  if (!SHEET_CSV) return DATA.sessions;
+  try {
+    const res = await fetch(SHEET_CSV);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const rows = parseCsv(await res.text()).map(toSession).filter(s => s.date && s.lift && s.kg.length);
+    if (rows.length) return rows;
+  } catch (err) {
+    console.warn("Could not read the Google Sheet — using the data built into the page.", err);
+  }
+  return DATA.sessions;
+}
+
+async function main() {
+  DATA.sessions = await loadSessions();
+  DATA.updated = DATA.sessions.map(s => s.date).sort().pop() || DATA.updated;
+
+  document.getElementById("updated").textContent = DATA.updated;
+  document.getElementById("sections").innerHTML = DATA.lifts.map(liftSection).join("");
+  document.getElementById("accessoryRows").innerHTML =
+    DATA.sessions.filter(s => !DATA.lifts.some(l => l.name === s.lift))
+      .sort((a, b) => b.date.localeCompare(a.date))
+      .map(s => {
+        const top = Math.max(...s.kg);
+        const cKg = loadable(top, DATA.bar.kg, DATA.plates.kg);
+        const cLb = loadable(toLb(cKg.total), DATA.bar.lb, DATA.plates.lb);
+        return `<tr><td>${s.date}</td><td>${s.lift}</td><td class="mono">${s.sets}×${s.reps}</td>
+          <td class="mono">${cKg.combo.map(fmt).join(" + ")} <span style="color:var(--muted)">(${fmt(cKg.per)})</span></td>
+          <td class="mono">${cLb.combo.map(fmt).join(" + ")} <span style="color:var(--muted)">(${fmt(cLb.per)})</span></td></tr>`;
+      })
+      .join("");
+}
+
+main();
 </script>
 </body>
 </html>
