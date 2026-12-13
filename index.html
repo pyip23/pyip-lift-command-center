@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lift Command Center</title>
+<style>
+  :root{
+    --bg:#0f1418; --card:#161d23; --card2:#1d252d; --line:#2a343d;
+    --txt:#e7edf2; --muted:#8b98a3; --accent:#4ea1ff; --good:#54d98b; --warn:#ffb02e;
+    --bench:#4ea1ff; --deadlift:#ffb02e; --squat:#54d98b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;line-height:1.5}
+  header{padding:20px 24px;border-bottom:1px solid var(--line);background:#12181e}
+  h1{margin:0;font-size:22px;letter-spacing:.3px}
+  .sub{color:var(--muted);font-size:13px;margin-top:4px}
+
+  nav{display:flex;gap:10px;flex-wrap:wrap;padding:12px 24px;background:#12181e;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  nav a{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--txt);text-decoration:none;font-size:13px;font-weight:600}
+  nav a.bench{border-color:#2f5f8f} nav a.deadlift{border-color:#7a5a20} nav a.squat{border-color:#2f6a48}
+
+  main{padding:20px 24px;max-width:1100px;margin:0 auto}
+
+  .section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:22px}
+  .section.bench{border-left:4px solid var(--bench)}
+  .section.deadlift{border-left:4px solid var(--deadlift)}
+  .section.squat{border-left:4px solid var(--squat)}
+  .section.accessory{border-left:4px solid #7a8894}
+  .section h2{margin:0 0 12px;font-size:20px}
+  .section h2 .tag{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+
+  .badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;background:var(--card2);border:1px solid var(--line);color:var(--muted)}
+  .badge.sample{background:#3a2b12;border-color:#6a4d20;color:#ffcf8a}
+
+  .headline{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .kv{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .kv small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+  .big{font-size:26px;font-weight:700}
+  .num{font-size:20px;font-weight:600}
+
+  .loads{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+  .targetbox{border-color:#2f6a48}
+  .loadtitle{margin:12px 0 6px;font-size:13px;color:var(--good);letter-spacing:.04em;text-transform:uppercase}
+  .history{margin-top:14px}
+  .histhead{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+  details{margin-top:8px}
+  summary{cursor:pointer;color:var(--muted);font-size:12px}
+  .load{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:12px}
+  .load .pill{display:inline-block;border-radius:8px;padding:5px 9px;font-weight:700;font-size:12px}
+  .pill.kg{background:#4ea1ff;color:#082033}
+  .pill.lb{background:#54d98b;color:#08241a}
+
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:14px}
+  th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left}
+  th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+  td.hi{color:var(--good);font-weight:700}
+
+  .barbell{display:flex;align-items:center;gap:8px;margin-top:10px}
+  .side{display:flex;gap:4px;align-items:center}
+  .side.right{flex-direction:row}
+  .side.left{flex-direction:row-reverse}
+  .plate{border-radius:5px;padding:6px 8px;font-size:12px;font-weight:600;border:1px solid rgba(255,255,255,.18);min-width:34px;text-align:center;background:#2b3540}
+  .p25{background:#b3383a} .p20{background:#2f7a55} .p15{background:#c98a1b} .p10{background:#33608f}
+  .p5{background:#4a5561} .p2{background:#6b7681} .p1{background:#8d97a2}
+  .bar{background:#3b4651;border:1px solid var(--line);border-radius:6px;padding:8px 12px;font-size:12px;font-weight:600}
+  .note{color:var(--muted);font-size:12px;margin-top:10px}
+  .mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+  footer{padding:16px 24px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
+
+  @media (max-width:760px){
+    .headline{grid-template-columns:1fr}
+    .loads{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Lift Command Center</h1>
+  <div class="sub">Standard 20 kg / 44 lb bar &nbsp;|&nbsp; Last updated <span id="updated"></span></div>
+</header>
+
+<nav>
+  <a class="bench" href="#bench">Bench Press</a>
+  <a class="deadlift" href="#deadlift">Deadlift</a>
+  <a class="squat" href="#squat">Squat</a>
+</nav>
+
+<main>
+  <div id="sections"></div>
+
+  <div class="section accessory" id="accessory">
+    <h2>Accessories</h2>
+    <div class="note" style="margin-top:0">Tracked for history only — no working-weight target, since these aren't one of your three main lifts.</div>
+    <table>
+      <tr><th>Date</th><th>Lift</th><th>Sets × reps</th><th>Plates per side (kg)</th><th>Plates per side (lb)</th></tr>
+      <tbody id="accessoryRows"></tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2>Plate math cheat sheet</h2>
+    <p class="note">Standard plates — kg: 25, 20, 15, 10, 5, 2.5 · lb: 45, 35, 25, 10, 5, 2.5. The bar (20 kg / 44 lb) is not counted in the per-side numbers. A 44 lb bar means some pound totals can't be loaded exactly, so every number here is rounded to the closest weight that actually fits plates.</p>
+  </div>
+</main>
+
+<footer>
+  Source of truth: <span class="mono">lifts.json</span> — after every session, tell me the lift, sets × reps and weight, and I update the right section.
+</footer>
+
+<script>
+// Mirrors sessions.json. Maxes are computed from the heaviest set on record —
+// no separate "1RM test" is needed; the highest completed weight is the RPE 10.
+const DATA = {
+  updated: "2026-12-12",
+  bar: { kg: 20, lb: 44 },
+  rpe: [10, 9, 8, 7, 6],
+  pct: { 10: 1.00, 9: 0.90, 8: 0.85, 7: 0.80, 6: 0.75 },
+  plates: { kg: [25, 20, 15, 10, 5, 2.5], lb: [45, 35, 25, 10, 5, 2.5] },
+  lifts: [
+    { key: "bench",    name: "Bench Press" },
+    { key: "deadlift", name: "Deadlift" },
+    { key: "squat",    name: "Squat" }
+  ],
+  accessory: "Hip Thrust",
+  sessions: [
+    { date: "2026-11-10", lift: "Deadlift",   variation: "unspecified",          sets: 2, reps: 2, kg: [100] },
+    { date: "2026-11-10", lift: "Deadlift",   variation: "unspecified",          sets: 3, reps: 2, kg: [105] },
+    { date: "2026-11-12", lift: "Squat",      variation: "double-pause squat",   sets: 4, reps: 5, kg: [70] },
+    { date: "2026-11-16", lift: "Deadlift",   variation: "conventional",         sets: 5, reps: 2, kg: [75] },
+    { date: "2026-11-18", lift: "Deadlift",   variation: "conventional",         sets: 1, reps: 2, kg: [116.7] },
+    { date: "2026-11-18", lift: "Deadlift",   variation: "paused deadlift",      sets: 3, reps: 2, kg: [94] },
+    { date: "2026-11-18", lift: "Hip Thrust", variation: "barbell hip thrust",   sets: 4, reps: 8, kg: [94] },
+    { date: "2026-11-20", lift: "Bench Press",variation: "barbell bench press",  sets: 4, reps: 8, kg: [60] },
+    { date: "2026-11-22", lift: "Squat",      variation: "unspecified",          sets: 4, reps: 3, kg: [61.2, 70.3, 79.4, 88.5] },
+    { date: "2026-11-23", lift: "Squat",      variation: "unspecified",          sets: 3, reps: 3, kg: [79.4] },
+    { date: "2026-11-25", lift: "Deadlift",   variation: "conventional",         sets: 1, reps: 1, kg: [135] },
+    { date: "2026-11-25", lift: "Bench Press",variation: "barbell bench press",  sets: 1, reps: 2, kg: [90] },
+    { date: "2026-11-25", lift: "Bench Press",variation: "touch-and-go",         sets: 3, reps: 8, kg: [72] },
+    { date: "2026-12-08", lift: "Deadlift",   variation: "pause deadlift",       sets: 4, reps: 5, kg: [100] },
+    { date: "2026-12-01", lift: "Deadlift",   variation: "unspecified",          sets: 5, reps: 5, kg: [90] },
+    { date: "2026-12-03", lift: "Squat",      variation: "pause squat",          sets: 4, reps: 5, kg: [63.8, 68.2, 72.6, 77.0] },
+    { date: "2026-12-03", lift: "Squat",      variation: "pause squat",          sets: 5, reps: 5, kg: [80] },
+    { date: "2026-12-07", lift: "Squat",      variation: "pause squat",          sets: 4, reps: 4, kg: [70, 75, 80, 85] },
+    { date: "2026-12-10", lift: "Squat",      variation: "pause squat",          sets: 3, reps: 3, kg: [80, 82.5, 85] }
+  ]
+};
+
+const toLb = kg => kg * 2.20462262;
+const fmt = n => (Math.round(n * 100) / 100).toString().replace(/\.0+$/, "");
+
+// fewest-plate combination that sums exactly to one side
+function minPlates(perSide, plates) {
+  const scale = 100;
+  const target = Math.round(perSide * scale);
+  if (target <= 0) return [];
+  const vals = plates.map(p => Math.round(p * scale));
+  const count = new Array(target + 1).fill(Infinity);
+  const prev  = new Array(target + 1).fill(-1);
+  const used  = new Array(target + 1).fill(0);
+  count[0] = 0;
+  for (let s = 1; s <= target; s++) {
+    for (const v of vals) {
+      if (v <= s && count[s - v] + 1 < count[s]) { count[s] = count[s - v] + 1; prev[s] = s - v; used[s] = v; }
+    }
+  }
+  if (!isFinite(count[target])) return null;
+  const out = []; let s = target;
+  while (s > 0) { out.push(used[s] / scale); s = prev[s]; }
+  return out.sort((a, b) => b - a);
+}
+
+// nearest total weight that can actually be loaded.
+// Every plate in both systems is a multiple of 2.5, so each side must be a
+// multiple of 2.5 — step through those candidates and take the closest one that
+// can be built from real plates.
+function loadable(target, bar, plates) {
+  const step = 2.5;
+  const perTarget = (target - bar) / 2;
+  if (perTarget <= 0) return { total: bar, per: 0, combo: [] };
+  const base = Math.round(perTarget / step) * step;
+  for (let k = 0; k <= 12; k++) {
+    for (const sign of (k === 0 ? [1] : [1, -1])) {
+      const per = base + sign * k * step;
+      if (per < 0) continue;
+      const combo = minPlates(per, plates);
+      if (combo) return { total: Math.round((bar + per * 2) * 100) / 100, per, combo };
+    }
+  }
+  return null;
+}
+
+function plateClass(w) {
+  if (w >= 20) return "p25";
+  if (w >= 15) return "p20";
+  if (w >= 10) return "p15";
+  if (w >= 5)  return "p10";
+  if (w >= 2)  return "p5";
+  return "p2";
+}
+
+function barbell(combo, barLabel) {
+  const left = combo.map(p => `<div class="plate ${plateClass(p)}">${fmt(p)}</div>`).join("");
+  return `<div class="barbell">
+      <div class="side left">${left}</div>
+      <div class="bar">${barLabel}</div>
+      <div class="side right">${left}</div>
+    </div>`;
+}
+
+// heaviest completed set on record = that lift's RPE 10
+function maxFor(liftName) {
+  let best = 0, when = "", detail = "";
+  for (const s of DATA.sessions) {
+    if (s.lift !== liftName) continue;
+    const top = Math.max(...s.kg);
+    if (top > best) { best = top; when = s.date; detail = `${s.sets}×${s.reps} at ${fmt(top)} kg (${s.variation})`; }
+  }
+  return { kg: best, date: when, detail };
+}
+
+function liftSection(lift) {
+  const max = maxFor(lift.name);
+  const maxKg = max.kg;
+  const maxKgLoad = loadable(maxKg, DATA.bar.kg, DATA.plates.kg);
+  const maxLbLoad = loadable(toLb(maxKg), DATA.bar.lb, DATA.plates.lb);
+
+  const w7kg = loadable(maxKg * DATA.pct[7], DATA.bar.kg, DATA.plates.kg);
+  // lb shown is the closest loadable weight to the kg target, so the two sides agree
+  const w7lb = loadable(toLb(w7kg.total), DATA.bar.lb, DATA.plates.lb);
+
+  // only three levels shown: target (RPE 7), one heavier (RPE 8), one lighter (RPE 6)
+  const targetKg = w7kg.total;
+  const stepDown = raw => {
+    let w = raw;
+    for (let i = 0; i < 4; i++) {
+      const c = loadable(w, DATA.bar.kg, DATA.plates.kg);
+      if (c.total < targetKg) return c;
+      w -= 2.5;
+    }
+    return loadable(raw, DATA.bar.kg, DATA.plates.kg);
+  };
+
+  const range = [8, 7, 6].map(r => {
+    const raw = maxKg * DATA.pct[r];
+    const kg = r === 7 ? w7kg : (r === 6 ? stepDown(raw) : loadable(raw, DATA.bar.kg, DATA.plates.kg));
+    return {
+      rpe: r,
+      label: r === 7 ? "Target" : (r === 8 ? "Heavier — if you feel strong" : "Lighter — if you feel off"),
+      kg,
+      lb: loadable(toLb(kg.total), DATA.bar.lb, DATA.plates.lb)
+    };
+  });
+
+  const rangeRows = range.map(x => `<tr${x.rpe === 7 ? ' class="hi" : ''}>
+      <td><b>RPE ${x.rpe}</b> — ${x.label}</td>
+      <td>${Math.round(x.kg.total / maxKg * 100)}%</td>
+      <td>${fmt(x.kg.total)} kg</td><td class="mono">${x.kg.combo.map(fmt).join(" + ")}</td>
+      <td>${fmt(x.lb.total)} lb</td><td class="mono">${x.lb.combo.map(fmt).join(" + ")}</td>
+    </tr>`).join("");
+
+  const histRows = DATA.sessions.filter(s => s.lift === lift.name)
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .map(s => {
+      const top = Math.max(...s.kg);
+      const ramp = s.kg.length > 1 ? `${s.kg.map(fmt).join(" → ")} kg` : `${fmt(top)} kg`;
+      const isMax = top === maxKg;
+      const cKg = loadable(top, DATA.bar.kg, DATA.plates.kg);
+      const cLb = loadable(toLb(cKg.total), DATA.bar.lb, DATA.plates.lb);
+      return `<tr${isMax ? ' class="hi"' : ''}>
+        <td>${s.date}</td>
+        <td class="mono">${s.sets}×${s.reps}</td>
+        <td>${ramp}${isMax ? " <span class=\"badge\">max</span>" : ""}</td>
+        <td class="mono">${cKg.combo.map(fmt).join(" + ")} <span style="color:var(--muted)">(${fmt(cKg.per)})</span></td>
+        <td class="mono">${cLb.combo.map(fmt).join(" + ")} <span style="color:var(--muted)">(${fmt(cLb.per)})</span></td>
+        <td>${s.variation}</td>
+      </tr>`;
+    });
+
+  const latest = histRows[0];
+  const older = histRows.slice(1);
+
+  return `<section class="section ${lift.key}" id="${lift.key}">
+    <h2>${lift.name}</h2>
+    <div class="note" style="margin-top:0">Best completed set on record: ${max.detail} on ${max.date}</div>
+
+    <div class="headline">
+      <div class="kv"><small>RPE 10 — heaviest you've completed</small>
+        <div class="big">${fmt(maxKgLoad.total)} kg <span style="color:var(--muted)">/</span> ${fmt(maxLbLoad.total)} lb</div>
+        <div class="note">Entered as ${fmt(maxKg)} kg; rounded to a weight that actually fits plates. Reference only — this is not today's target.</div>
+
+        <h3 class="loadtitle">Plate setup for this max (reference)</h3>
+        <div class="loads">
+          <div class="load">
+            <span class="pill kg">KG — ${fmt(maxKgLoad.total)} kg total · ${fmt(maxKgLoad.per)} per side</span>
+            ${barbell(maxKgLoad.combo, `${DATA.bar.kg} kg bar`)}
+          </div>
+          <div class="load">
+            <span class="pill lb">LB — ${fmt(maxLbLoad.total)} lb total · ${fmt(maxLbLoad.per)} per side</span>
+            ${barbell(maxLbLoad.combo, `${DATA.bar.lb} lb bar`)}
+          </div>
+        </div>
+      </div>
+
+      <div class="kv targetbox">
+        <small>RPE 7 — recommended working weight</small>
+        <div class="big">${fmt(w7kg.total)} kg <span style="color:var(--muted)">/</span> ${fmt(w7lb.total)} lb</div>
+        <div class="note">About 3 reps left in the tank.</div>
+
+        <h3 class="loadtitle">Plate setup for this working weight</h3>
+        <div class="loads">
+          <div class="load">
+            <span class="pill kg">KG — ${fmt(w7kg.total)} kg total · ${fmt(w7kg.per)} per side</span>
+            ${barbell(w7kg.combo, `${DATA.bar.kg} kg bar`)}
+          </div>
+          <div class="load">
+            <span class="pill lb">LB — ${fmt(w7lb.total)} lb total · ${fmt(w7lb.per)} per side</span>
+            ${barbell(w7lb.combo, `${DATA.bar.lb} lb bar`)}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <table>
+      <tr><th>Working weight range</th><th>% of max</th><th>kg</th><th>plates per side</th><th>lb</th><th>plates per side</th></tr>
+      ${rangeRows}
+    </table>
+
+    <div class="history">
+      <div class="histhead">Most recent session</div>
+      <table><tr><th>Date</th><th>Sets × reps</th><th>Bar load</th><th>Plates per side (kg)</th><th>Plates per side (lb)</th><th>Variation</th></tr>${latest}</table>
+      ${older.length ? `<details><summary>Older sessions (${older.length})</summary>
+        <table><tr><th>Date</th><th>Sets × reps</th><th>Bar load</th><th>Plates per side (kg)</th><th>Plates per side (lb)</th><th>Variation</th></tr>${older.join("")}</table>
+      </details>` : ""}
+    </div>
+  </section>`;
+}
+
+document.getElementById("updated").textContent = DATA.updated;
+document.getElementById("sections").innerHTML = DATA.lifts.map(liftSection).join("");
+document.getElementById("accessoryRows").innerHTML =
+  DATA.sessions.filter(s => !DATA.lifts.some(l => l.name === s.lift))
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .map(s => {
+      const top = Math.max(...s.kg);
+      const cKg = loadable(top, DATA.bar.kg, DATA.plates.kg);
+      const cLb = loadable(toLb(cKg.total), DATA.bar.lb, DATA.plates.lb);
+      return `<tr><td>${s.date}</td><td>${s.lift}</td><td class="mono">${s.sets}×${s.reps}</td>
+        <td class="mono">${cKg.combo.map(fmt).join(" + ")} <span style="color:var(--muted)">(${fmt(cKg.per)})</span></td>
+        <td class="mono">${cLb.combo.map(fmt).join(" + ")} <span style="color:var(--muted)">(${fmt(cLb.per)})</span></td></tr>`;
+    })
+    .join("");
+</script>
+</body>
+</html>
