@@ -112,7 +112,7 @@
 // Optional: read the log from a published Google Sheet instead of the list below.
 // Google Sheet > File > Share > Publish to the web > CSV, then paste the link here.
 // Leave it empty and the page uses the built-in sessions list.
-const SHEET_CSV = "";
+const SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT9exUBbkSy3G2tYAUYWdrLP-OIezDdQKF9meU3hXGWBy92Nnns8fZ0mWKPT1ubKv7gGb3PDWFOy7b4/pub?gid=1507570923&single=true&output=csv";
 
 // Mirrors sessions.json. Maxes are computed from the heaviest set on record —
 // no separate "1RM test" is needed; the highest completed weight is the RPE 10.
@@ -268,7 +268,9 @@ function liftSection(lift) {
     .sort((a, b) => b.date.localeCompare(a.date))
     .map(s => {
       const top = Math.max(...s.kg);
-      const ramp = s.kg.length > 1 ? `${s.kg.map(fmt).join(" → ")} kg` : `${fmt(top)} kg`;
+      const unit = s.unit || "kg";
+      const vals = (s.raw && s.raw.length) ? s.raw : s.kg;
+      const ramp = vals.length > 1 ? `${vals.map(fmt).join(" → ")} ${unit}` : `${fmt(vals[0])} ${unit}`;
       const isMax = top === maxKg;
       const cKg = loadable(top, DATA.bar.kg, DATA.plates.kg);
       const cLb = loadable(toLb(cKg.total), DATA.bar.lb, DATA.plates.lb);
@@ -344,7 +346,7 @@ function liftSection(lift) {
 function parseCsv(text) {
   const lines = text.trim().split(/\r?\n/);
   if (lines.length < 2) return [];
-  const head = lines[0].split(",").map(h => h.trim().toLowerCase());
+  const head = lines[0].split(",").map(h => h.trim().toLowerCase().replace(/[^a-z0-9]/g, ""));
   return lines.slice(1).map(line => {
     const cells = line.split(",").map(c => c.trim());
     const row = {};
@@ -353,17 +355,32 @@ function parseCsv(text) {
   });
 }
 
-// Sheet columns: date, lift, variation, sets, reps, set_kg
-// For a ramp, write the per-set weights separated by | , e.g. 70|75|80|85
+// Google Forms gives headers like Timestamp, Date, Lift, Variation, Unit, Set, Reps, Weight
+// and dates like 12/14/2026 — normalize to YYYY-MM-DD so sorting stays correct.
+function normDate(s) {
+  s = (s || "").trim();
+  const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (m) return `${m[3]}-${m[1].padStart(2, "0")}-${m[2].padStart(2, "0")}`;
+  return s.slice(0, 10);
+}
+
+function pick(row, names) {
+  for (const n of names) if (row[n]) return row[n];
+  return "";
+}
+
 function toSession(row) {
-  const kg = (row.set_kg || row.kg || "").split("|").map(Number).filter(n => isFinite(n));
+  const unit = (pick(row, ["unit"]) || "kg").trim().toLowerCase() === "lb" ? "lb" : "kg";
+  const raw = pick(row, ["setweights", "weight", "weights", "setkg", "kg"]).split("|").map(Number).filter(isFinite);
   return {
-    date: row.date,
-    lift: row.lift,
-    variation: row.variation || "unspecified",
-    sets: Number(row.sets) || 1,
-    reps: Number(row.reps) || 1,
-    kg: kg.length ? kg : []
+    date: normDate(pick(row, ["date", "timestamp"])),
+    lift: pick(row, ["lift"]),
+    variation: pick(row, ["variation"]) || "unspecified",
+    sets: Number(pick(row, ["sets", "set"])) || 1,
+    reps: Number(pick(row, ["reps"])) || 1,
+    unit,
+    raw,
+    kg: unit === "lb" ? raw.map(lb => lb / 2.20462262) : raw
   };
 }
 
