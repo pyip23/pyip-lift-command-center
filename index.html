@@ -68,9 +68,25 @@
   .mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
   footer{padding:16px 24px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
 
+  .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .logbtn{margin-left:auto;background:var(--accent);color:#082033;border:1px solid #2f5f8f;padding:8px 14px;border-radius:999px;font-weight:700;font-size:13px;text-decoration:none}
+  .logbtn:hover{background:#63b4ff}
+
   @media (max-width:760px){
     .headline{grid-template-columns:1fr}
     .loads{grid-template-columns:1fr}
+    main{padding:14px 12px}
+    .section{padding:14px}
+    nav{padding:10px 12px}
+    .big{font-size:22px}
+    .kv{padding:10px}
+    .barbell{flex-wrap:wrap;gap:6px}
+    .side{flex-wrap:wrap;gap:4px}
+    .plate{min-width:26px;padding:4px 6px;font-size:11px}
+    .bar{padding:6px 10px;font-size:11px}
+    table{font-size:12px;margin-top:10px}
+    th,td{padding:6px 6px}
+    th{font-size:10px}
   }
 </style>
 </head>
@@ -84,6 +100,7 @@
   <a class="bench" href="#bench">Bench Press</a>
   <a class="deadlift" href="#deadlift">Deadlift</a>
   <a class="squat" href="#squat">Squat</a>
+  <a class="logbtn" href="https://forms.gle/ZzwRaM5SwKyvxe4p7" target="_blank" rel="noopener">Log a session</a>
 </nav>
 
 <main>
@@ -92,10 +109,12 @@
   <div class="section accessory" id="accessory">
     <h2>Accessories</h2>
     <div class="note" style="margin-top:0">Tracked for history only — no working-weight target, since these aren't one of your three main lifts.</div>
-    <table>
-      <tr><th>Date</th><th>Lift</th><th>Sets × reps</th><th>Plates per side (kg)</th><th>Plates per side (lb)</th></tr>
-      <tbody id="accessoryRows"></tbody>
-    </table>
+    <div class="tablewrap">
+      <table>
+        <tr><th>Date</th><th>Lift</th><th>Sets × reps</th><th>Plates per side (kg)</th><th>Plates per side (lb)</th></tr>
+        <tbody id="accessoryRows"></tbody>
+      </table>
+    </div>
   </div>
 
   <div class="section">
@@ -328,16 +347,22 @@ function liftSection(lift) {
       </div>
     </div>
 
-    <table>
-      <tr><th>Working weight range</th><th>% of max</th><th>kg</th><th>plates per side</th><th>lb</th><th>plates per side</th></tr>
-      ${rangeRows}
-    </table>
+    <div class="tablewrap">
+      <table>
+        <tr><th>Working weight range</th><th>% of max</th><th>kg</th><th>plates/side kg</th><th>lb</th><th>plates/side lb</th></tr>
+        ${rangeRows}
+      </table>
+    </div>
 
     <div class="history">
       <div class="histhead">Most recent session</div>
-      <table><tr><th>Date</th><th>Sets × reps</th><th>Bar load</th><th>Plates per side (kg)</th><th>Plates per side (lb)</th><th>Variation</th></tr>${latest}</table>
+      <div class="tablewrap">
+        <table><tr><th>Date</th><th>Set×rep</th><th>Bar load</th><th>Plates/side kg</th><th>Plates/side lb</th><th>Variation</th></tr>${latest}</table>
+      </div>
       ${older.length ? `<details><summary>Older sessions (${older.length})</summary>
-        <table><tr><th>Date</th><th>Sets × reps</th><th>Bar load</th><th>Plates per side (kg)</th><th>Plates per side (lb)</th><th>Variation</th></tr>${older.join("")}</table>
+        <div class="tablewrap">
+          <table><tr><th>Date</th><th>Set×rep</th><th>Bar load</th><th>Plates/side kg</th><th>Plates/side lb</th><th>Variation</th></tr>${older.join("")}</table>
+        </div>
       </details>` : ""}
     </div>
   </section>`;
