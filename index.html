@@ -395,7 +395,8 @@ function pick(row, names) {
 }
 
 function toSession(row) {
-  const unit = (pick(row, ["unit"]) || "kg").trim().toLowerCase() === "lb" ? "lb" : "kg";
+  const unitRaw = (pick(row, ["unit"]) || "kg").trim().toLowerCase();
+  const unit = /^(lb|lbs|pound|pounds)$/.test(unitRaw) ? "lb" : "kg";
   const raw = pick(row, ["setweights", "weight", "weights", "setkg", "kg"]).split("|").map(Number).filter(isFinite);
   return {
     date: normDate(pick(row, ["date", "timestamp"])),
