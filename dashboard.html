@@ -20,8 +20,12 @@
   nav a,nav button{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--txt);text-decoration:none;font-size:13px;font-weight:600;cursor:pointer}
   nav button.bench{border-color:#2f5f8f} nav button.deadlift{border-color:#7a5a20} nav button.squat{border-color:#2f6a48}
   nav button.active{background:var(--accent);color:#082033;border-color:#2f5f8f}
+  nav button.bench.active{background:var(--bench);color:#082033;border-color:#2f5f8f}
+  nav button.deadlift.active{background:var(--deadlift);color:#2b1a05;border-color:#7a5a20}
+  nav button.squat.active{background:var(--squat);color:#08241a;border-color:#2f6a48}
 
   .summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+  .summary.hidden{display:none}
   .tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
   .tile.bench{border-left:4px solid var(--bench)}
   .tile.deadlift{border-left:4px solid var(--deadlift)}
@@ -33,7 +37,6 @@
   .tilebody .tiletarget{margin-top:0}
   .tile small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
   .tile .num{font-size:20px;font-weight:700}
-  .tileplates{margin-top:8px;font-size:12px;color:var(--muted)}
   .tilebtn{margin-top:10px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-size:12px;font-weight:600;cursor:pointer}
   .tilebtn:hover{background:var(--accent);color:#082033}
 
@@ -257,7 +260,6 @@ function summaryTile(lift) {
       <div class="tiletarget"><small>RPE 7 working weight</small>
         <div class="num">${fmt(target.total)} kg <span style="color:var(--muted)">/</span> ${fmt(targetLb.total)} lb</div></div>
     </div>
-    <div class="tileplates mono">${target.combo.map(fmt).join(" + ")} per side (kg) · ${targetLb.combo.map(fmt).join(" + ")} per side (lb)</div>
     <button class="tilebtn" data-target="${lift.key}">Details &amp; history</button>
   </div>`;
 }
@@ -449,6 +451,9 @@ function toggleSection(key) {
     if (node) node.classList.toggle("open", k === key && willOpen);
   });
   document.querySelectorAll(".navbtn").forEach(b => b.classList.toggle("active", b.dataset.target === key && willOpen));
+  // once a lift is open, the summary is no longer needed — saves scrolling, especially on mobile
+  document.getElementById("summary").classList.toggle("hidden", willOpen);
+  if (willOpen) el.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function wireNav() {
