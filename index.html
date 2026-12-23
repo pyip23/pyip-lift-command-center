@@ -111,21 +111,12 @@
     <div class="note" style="margin-top:0">Tracked for history only — no working-weight target, since these aren't one of your three main lifts.</div>
     <div class="tablewrap">
       <table>
-        <tr><th>Date</th><th>Lift</th><th>Sets × reps</th><th>Plates per side (kg)</th><th>Plates per side (lb)</th></tr>
+        <tr><th>Date</th><th>Lift</th><th>Sets × reps</th><th>Bar load (kg)</th><th>Bar load (lb)</th><th>Plates per side (kg)</th><th>Plates per side (lb)</th></tr>
         <tbody id="accessoryRows"></tbody>
       </table>
     </div>
   </div>
-
-  <div class="section">
-    <h2>Plate math cheat sheet</h2>
-    <p class="note">Standard plates — kg: 25, 20, 15, 10, 5, 2.5 · lb: 45, 35, 25, 10, 5, 2.5. The bar (20 kg / 44 lb) is not counted in the per-side numbers. A 44 lb bar means some pound totals can't be loaded exactly, so every number here is rounded to the closest weight that actually fits plates.</p>
-  </div>
 </main>
-
-<footer>
-  Source of truth: <span class="mono">lifts.json</span> — after every session, tell me the lift, sets × reps and weight, and I update the right section.
-</footer>
 
 <script>
 // Optional: read the log from a published Google Sheet instead of the list below.
@@ -232,13 +223,19 @@ function barbell(combo, barLabel) {
     </div>`;
 }
 
+// "unspecified" (or blank) means a plain/normal version of the lift
+function normVar(v) {
+  v = (v || "").trim();
+  return (!v || v.toLowerCase() === "unspecified") ? "normal" : v;
+}
+
 // heaviest completed set on record = that lift's RPE 10
 function maxFor(liftName) {
   let best = 0, when = "", detail = "";
   for (const s of DATA.sessions) {
     if (s.lift !== liftName) continue;
     const top = Math.max(...s.kg);
-    if (top > best) { best = top; when = s.date; detail = `${s.sets}×${s.reps} at ${fmt(top)} kg (${s.variation})`; }
+    if (top > best) { best = top; when = s.date; detail = `${s.sets}×${s.reps} at ${fmt(top)} kg (${normVar(s.variation)})`; }
   }
   return { kg: best, date: when, detail };
 }
@@ -278,7 +275,6 @@ function liftSection(lift) {
 
   const rangeRows = range.map(x => `<tr${x.rpe === 7 ? ' class="hi"' : ''}>
       <td><b>RPE ${x.rpe}</b> — ${x.label}</td>
-      <td>${Math.round(x.kg.total / maxKg * 100)}%</td>
       <td>${fmt(x.kg.total)} kg</td><td class="mono">${x.kg.combo.map(fmt).join(" + ")}</td>
       <td>${fmt(x.lb.total)} lb</td><td class="mono">${x.lb.combo.map(fmt).join(" + ")}</td>
     </tr>`).join("");
@@ -290,6 +286,8 @@ function liftSection(lift) {
       const unit = s.unit || "kg";
       const vals = (s.raw && s.raw.length) ? s.raw : s.kg;
       const ramp = vals.length > 1 ? `${vals.map(fmt).join(" → ")} ${unit}` : `${fmt(vals[0])} ${unit}`;
+      const lbVals = s.kg.map(k => loadable(toLb(k), DATA.bar.lb, DATA.plates.lb).total);
+      const rampLb = lbVals.length > 1 ? `${lbVals.map(fmt).join(" → ")} lb` : `${fmt(lbVals[0])} lb`;
       const isMax = top === maxKg;
       const cKg = loadable(top, DATA.bar.kg, DATA.plates.kg);
       const cLb = loadable(toLb(cKg.total), DATA.bar.lb, DATA.plates.lb);
@@ -297,9 +295,10 @@ function liftSection(lift) {
         <td>${s.date}</td>
         <td class="mono">${s.sets}×${s.reps}</td>
         <td>${ramp}${isMax ? " <span class=\"badge\">max</span>" : ""}</td>
+        <td class="mono">${rampLb}</td>
         <td class="mono">${cKg.combo.map(fmt).join(" + ")} <span style="color:var(--muted)">(${fmt(cKg.per)})</span></td>
         <td class="mono">${cLb.combo.map(fmt).join(" + ")} <span style="color:var(--muted)">(${fmt(cLb.per)})</span></td>
-        <td>${s.variation}</td>
+        <td>${normVar(s.variation)}</td>
       </tr>`;
     });
 
@@ -349,7 +348,7 @@ function liftSection(lift) {
 
     <div class="tablewrap">
       <table>
-        <tr><th>Working weight range</th><th>% of max</th><th>kg</th><th>plates/side kg</th><th>lb</th><th>plates/side lb</th></tr>
+        <tr><th>Working weight range</th><th>kg</th><th>plates/side kg</th><th>lb</th><th>plates/side lb</th></tr>
         ${rangeRows}
       </table>
     </div>
@@ -357,11 +356,11 @@ function liftSection(lift) {
     <div class="history">
       <div class="histhead">Most recent session</div>
       <div class="tablewrap">
-        <table><tr><th>Date</th><th>Set×rep</th><th>Bar load</th><th>Plates/side kg</th><th>Plates/side lb</th><th>Variation</th></tr>${latest}</table>
+        <table><tr><th>Date</th><th>Set×rep</th><th>Bar load</th><th>Bar load (lb)</th><th>Plates/side kg</th><th>Plates/side lb</th><th>Variation</th></tr>${latest}</table>
       </div>
       ${older.length ? `<details><summary>Older sessions (${older.length})</summary>
         <div class="tablewrap">
-          <table><tr><th>Date</th><th>Set×rep</th><th>Bar load</th><th>Plates/side kg</th><th>Plates/side lb</th><th>Variation</th></tr>${older.join("")}</table>
+          <table><tr><th>Date</th><th>Set×rep</th><th>Bar load</th><th>Bar load (lb)</th><th>Plates/side kg</th><th>Plates/side lb</th><th>Variation</th></tr>${older.join("")}</table>
         </div>
       </details>` : ""}
     </div>
@@ -437,6 +436,8 @@ async function main() {
         const cKg = loadable(top, DATA.bar.kg, DATA.plates.kg);
         const cLb = loadable(toLb(cKg.total), DATA.bar.lb, DATA.plates.lb);
         return `<tr><td>${s.date}</td><td>${s.lift}</td><td class="mono">${s.sets}×${s.reps}</td>
+          <td class="mono">${fmt(cKg.total)} kg</td>
+          <td class="mono">${fmt(cLb.total)} lb</td>
           <td class="mono">${cKg.combo.map(fmt).join(" + ")} <span style="color:var(--muted)">(${fmt(cKg.per)})</span></td>
           <td class="mono">${cLb.combo.map(fmt).join(" + ")} <span style="color:var(--muted)">(${fmt(cLb.per)})</span></td></tr>`;
       })
