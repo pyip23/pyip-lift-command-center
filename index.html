@@ -65,6 +65,7 @@
   .p5{background:#4a5561} .p2{background:#6b7681} .p1{background:#8d97a2}
   .bar{background:#3b4651;border:1px solid var(--line);border-radius:6px;padding:8px 12px;font-size:12px;font-weight:600}
   .note{color:var(--muted);font-size:12px;margin-top:10px}
+  .error{background:#fff4f4;border:1px solid #e6b3b3;color:#8b2b2b;border-radius:14px;padding:18px;margin-bottom:22px}
   .mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
   footer{padding:16px 24px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
 
@@ -119,15 +120,15 @@
 </main>
 
 <script>
-// Optional: read the log from a published Google Sheet instead of the list below.
+// The lifting log comes from a published Google Sheet (fed by the Google Form).
 // Google Sheet > File > Share > Publish to the web > CSV, then paste the link here.
-// Leave it empty and the page uses the built-in sessions list.
+// If this link fails, the page shows an error instead of stale data.
 const SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT9exUBbkSy3G2tYAUYWdrLP-OIezDdQKF9meU3hXGWBy92Nnns8fZ0mWKPT1ubKv7gGb3PDWFOy7b4/pub?gid=1507570923&single=true&output=csv";
 
-// Mirrors sessions.json. Maxes are computed from the heaviest set on record —
-// no separate "1RM test" is needed; the highest completed weight is the RPE 10.
+// Maxes are computed from the heaviest set on record — no separate "1RM test"
+// is needed; the highest completed weight is the RPE 10.
 const DATA = {
-  updated: "2026-12-12",
+  updated: "",
   bar: { kg: 20, lb: 44 },
   rpe: [10, 9, 8, 7, 6],
   pct: { 10: 1.00, 9: 0.90, 8: 0.85, 7: 0.80, 6: 0.75 },
@@ -137,28 +138,7 @@ const DATA = {
     { key: "deadlift", name: "Deadlift" },
     { key: "squat",    name: "Squat" }
   ],
-  accessory: "Hip Thrust",
-  sessions: [
-    { date: "2026-11-10", lift: "Deadlift",   variation: "unspecified",          sets: 2, reps: 2, kg: [100] },
-    { date: "2026-11-10", lift: "Deadlift",   variation: "unspecified",          sets: 3, reps: 2, kg: [105] },
-    { date: "2026-11-12", lift: "Squat",      variation: "double-pause squat",   sets: 4, reps: 5, kg: [70] },
-    { date: "2026-11-16", lift: "Deadlift",   variation: "conventional",         sets: 5, reps: 2, kg: [75] },
-    { date: "2026-11-18", lift: "Deadlift",   variation: "conventional",         sets: 1, reps: 2, kg: [116.7] },
-    { date: "2026-11-18", lift: "Deadlift",   variation: "paused deadlift",      sets: 3, reps: 2, kg: [94] },
-    { date: "2026-11-18", lift: "Hip Thrust", variation: "barbell hip thrust",   sets: 4, reps: 8, kg: [94] },
-    { date: "2026-11-20", lift: "Bench Press",variation: "barbell bench press",  sets: 4, reps: 8, kg: [60] },
-    { date: "2026-11-22", lift: "Squat",      variation: "unspecified",          sets: 4, reps: 3, kg: [61.2, 70.3, 79.4, 88.5] },
-    { date: "2026-11-23", lift: "Squat",      variation: "unspecified",          sets: 3, reps: 3, kg: [79.4] },
-    { date: "2026-11-25", lift: "Deadlift",   variation: "conventional",         sets: 1, reps: 1, kg: [135] },
-    { date: "2026-11-25", lift: "Bench Press",variation: "barbell bench press",  sets: 1, reps: 2, kg: [90] },
-    { date: "2026-11-25", lift: "Bench Press",variation: "touch-and-go",         sets: 3, reps: 8, kg: [72] },
-    { date: "2026-12-08", lift: "Deadlift",   variation: "pause deadlift",       sets: 4, reps: 5, kg: [100] },
-    { date: "2026-12-01", lift: "Deadlift",   variation: "unspecified",          sets: 5, reps: 5, kg: [90] },
-    { date: "2026-12-03", lift: "Squat",      variation: "pause squat",          sets: 4, reps: 5, kg: [63.8, 68.2, 72.6, 77.0] },
-    { date: "2026-12-03", lift: "Squat",      variation: "pause squat",          sets: 5, reps: 5, kg: [80] },
-    { date: "2026-12-07", lift: "Squat",      variation: "pause squat",          sets: 4, reps: 4, kg: [70, 75, 80, 85] },
-    { date: "2026-12-10", lift: "Squat",      variation: "pause squat",          sets: 3, reps: 3, kg: [80, 82.5, 85] }
-  ]
+  sessions: []
 };
 
 const toLb = kg => kg * 2.20462262;
@@ -410,38 +390,47 @@ function toSession(row) {
 }
 
 async function loadSessions() {
-  if (!SHEET_CSV) return DATA.sessions;
-  try {
-    const res = await fetch(SHEET_CSV);
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    const rows = parseCsv(await res.text()).map(toSession).filter(s => s.date && s.lift && s.kg.length);
-    if (rows.length) return rows;
-  } catch (err) {
-    console.warn("Could not read the Google Sheet — using the data built into the page.", err);
-  }
-  return DATA.sessions;
+  if (!SHEET_CSV) throw new Error("No Google Sheet link is set in SHEET_CSV.");
+  const res = await fetch(SHEET_CSV);
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const rows = parseCsv(await res.text()).map(toSession).filter(s => s.date && s.lift && s.kg.length);
+  if (!rows.length) throw new Error("The sheet loaded but contained no session rows.");
+  return rows;
 }
 
 async function main() {
-  DATA.sessions = await loadSessions();
-  DATA.updated = DATA.sessions.map(s => s.date).sort().pop() || DATA.updated;
+  try {
+    DATA.sessions = await loadSessions();
+    DATA.updated = DATA.sessions.map(s => s.date).sort().pop();
 
-  document.getElementById("updated").textContent = DATA.updated;
-  document.getElementById("sections").innerHTML = DATA.lifts.map(liftSection).join("");
-  document.getElementById("accessoryRows").innerHTML =
-    DATA.sessions.filter(s => !DATA.lifts.some(l => l.name === s.lift))
-      .sort((a, b) => b.date.localeCompare(a.date))
-      .map(s => {
-        const top = Math.max(...s.kg);
-        const cKg = loadable(top, DATA.bar.kg, DATA.plates.kg);
-        const cLb = loadable(toLb(cKg.total), DATA.bar.lb, DATA.plates.lb);
-        return `<tr><td>${s.date}</td><td>${s.lift}</td><td class="mono">${s.sets}×${s.reps}</td>
-          <td class="mono">${fmt(cKg.total)} kg</td>
-          <td class="mono">${fmt(cLb.total)} lb</td>
-          <td class="mono">${cKg.combo.map(fmt).join(" + ")} <span style="color:var(--muted)">(${fmt(cKg.per)})</span></td>
-          <td class="mono">${cLb.combo.map(fmt).join(" + ")} <span style="color:var(--muted)">(${fmt(cLb.per)})</span></td></tr>`;
-      })
-      .join("");
+    document.getElementById("updated").textContent = DATA.updated;
+    document.getElementById("sections").innerHTML = DATA.lifts.map(liftSection).join("");
+    document.getElementById("accessoryRows").innerHTML =
+      DATA.sessions.filter(s => !DATA.lifts.some(l => l.name === s.lift))
+        .sort((a, b) => b.date.localeCompare(a.date))
+        .map(s => {
+          const top = Math.max(...s.kg);
+          const cKg = loadable(top, DATA.bar.kg, DATA.plates.kg);
+          const cLb = loadable(toLb(cKg.total), DATA.bar.lb, DATA.plates.lb);
+          return `<tr><td>${s.date}</td><td>${s.lift}</td><td class="mono">${s.sets}×${s.reps}</td>
+            <td class="mono">${fmt(cKg.total)} kg</td>
+            <td class="mono">${fmt(cLb.total)} lb</td>
+            <td class="mono">${cKg.combo.map(fmt).join(" + ")} <span style="color:var(--muted)">(${fmt(cKg.per)})</span></td>
+            <td class="mono">${cLb.combo.map(fmt).join(" + ")} <span style="color:var(--muted)">(${fmt(cLb.per)})</span></td></tr>`;
+        })
+        .join("");
+  } catch (err) {
+    console.error("Could not load the lifting log:", err);
+    document.getElementById("updated").textContent = "unavailable";
+    document.getElementById("sections").innerHTML = `
+      <div class="error">
+        <b>Could not load your lifting log from Google Sheets.</b>
+        <p class="note">The dashboard reads the published sheet directly, so nothing is shown
+        until that link works. Check that the sheet is still published to the web
+        (File → Share → Publish to the web → CSV) and that the link in the page matches it.</p>
+      </div>`;
+    document.getElementById("accessoryRows").innerHTML = "";
+  }
 }
 
 main();
