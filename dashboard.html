@@ -18,11 +18,12 @@
 
   nav{display:flex;gap:10px;flex-wrap:wrap;padding:12px 24px;background:#12181e;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
   nav a,nav button{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--txt);text-decoration:none;font-size:13px;font-weight:600;cursor:pointer}
-  nav button.bench{border-color:#2f5f8f} nav button.deadlift{border-color:#7a5a20} nav button.squat{border-color:#2f6a48}
+  nav button.bench{border-color:#2f5f8f} nav button.deadlift{border-color:#7a5a20} nav button.squat{border-color:#2f6a48} nav button.acc{border-color:#6b7883}
   nav button.active{background:var(--accent);color:#082033;border-color:#2f5f8f}
   nav button.bench.active{background:var(--bench);color:#082033;border-color:#2f5f8f}
   nav button.deadlift.active{background:var(--deadlift);color:#2b1a05;border-color:#7a5a20}
   nav button.squat.active{background:var(--squat);color:#08241a;border-color:#2f6a48}
+  nav button.acc.active{background:#7a8894;color:#10161c;border-color:#6b7883}
 
   .summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
   .summary.hidden{display:none}
@@ -91,8 +92,8 @@
   footer{padding:16px 24px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
 
   .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-  .logbtn{margin-left:auto;background:var(--accent);color:#082033;border:1px solid #2f5f8f;padding:8px 14px;border-radius:999px;font-weight:700;font-size:13px;text-decoration:none}
-  .logbtn:hover{background:#63b4ff}
+  .logbtn{margin-left:auto;background:#9f7aea;color:#231a33;border:1px solid #7c5bc9;padding:8px 14px;border-radius:999px;font-weight:700;font-size:13px;text-decoration:none}
+  .logbtn:hover{background:#b493f0}
 
   @media (max-width:760px){
     .summary{grid-template-columns:1fr}
@@ -117,14 +118,14 @@
 <body>
 <header>
   <h1>Lift Command Center</h1>
-  <div class="sub">Standard 20 kg / 44 lb bar &nbsp;|&nbsp; Last updated <span id="updated"></span></div>
+  <div class="sub">Last updated <span id="updated"></span></div>
 </header>
 
 <nav>
   <button class="navbtn bench" data-target="bench">Bench Press</button>
   <button class="navbtn deadlift" data-target="deadlift">Deadlift</button>
   <button class="navbtn squat" data-target="squat">Squat</button>
-  <button class="navbtn" data-target="accessory">Accessories</button>
+  <button class="navbtn acc" data-target="accessory">Accessories</button>
   <a class="logbtn" href="https://forms.gle/ZzwRaM5SwKyvxe4p7" target="_blank" rel="noopener">Log a session</a>
 </nav>
 
