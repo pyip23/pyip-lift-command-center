@@ -17,12 +17,34 @@
   .sub{color:var(--muted);font-size:13px;margin-top:4px}
 
   nav{display:flex;gap:10px;flex-wrap:wrap;padding:12px 24px;background:#12181e;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-  nav a{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--txt);text-decoration:none;font-size:13px;font-weight:600}
-  nav a.bench{border-color:#2f5f8f} nav a.deadlift{border-color:#7a5a20} nav a.squat{border-color:#2f6a48}
+  nav a,nav button{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--txt);text-decoration:none;font-size:13px;font-weight:600;cursor:pointer}
+  nav button.bench{border-color:#2f5f8f} nav button.deadlift{border-color:#7a5a20} nav button.squat{border-color:#2f6a48} nav button.acc{border-color:#6b7883}
+  nav button.active{background:var(--accent);color:#082033;border-color:#2f5f8f}
+  nav button.bench.active{background:var(--bench);color:#082033;border-color:#2f5f8f}
+  nav button.deadlift.active{background:var(--deadlift);color:#2b1a05;border-color:#7a5a20}
+  nav button.squat.active{background:var(--squat);color:#08241a;border-color:#2f6a48}
+  nav button.acc.active{background:#7a8894;color:#10161c;border-color:#6b7883}
+
+  .summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+  .summary.hidden{display:none}
+  .tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .tile.bench{border-left:4px solid var(--bench)}
+  .tile.deadlift{border-left:4px solid var(--deadlift)}
+  .tile.squat{border-left:4px solid var(--squat)}
+  .tilename{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .tilemax{margin-top:8px}
+  .tiletarget{margin-top:10px}
+  .tilebody{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+  .tilebody .tiletarget{margin-top:0}
+  .tile small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+  .tile .num{font-size:20px;font-weight:700}
+  .tilebtn{margin-top:10px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-size:12px;font-weight:600;cursor:pointer}
+  .tilebtn:hover{background:var(--accent);color:#082033}
 
   main{padding:20px 24px;max-width:1100px;margin:0 auto}
 
-  .section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:22px}
+  .section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:22px;display:none}
+  .section.open{display:block}
   .section.bench{border-left:4px solid var(--bench)}
   .section.deadlift{border-left:4px solid var(--deadlift)}
   .section.squat{border-left:4px solid var(--squat)}
@@ -70,8 +92,8 @@
   footer{padding:16px 24px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
 
   .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-  .logbtn{margin-left:auto;background:var(--accent);color:#082033;border:1px solid #2f5f8f;padding:8px 14px;border-radius:999px;font-weight:700;font-size:13px;text-decoration:none}
-  .logbtn:hover{background:#63b4ff}
+  .logbtn{margin-left:auto;background:#9f7aea;color:#231a33;border:1px solid #7c5bc9;padding:8px 14px;border-radius:999px;font-weight:700;font-size:13px;text-decoration:none}
+  .logbtn:hover{background:#b493f0}
 
   @media (max-width:760px){
     .headline{grid-template-columns:1fr}
@@ -88,23 +110,27 @@
     table{font-size:12px;margin-top:10px}
     th,td{padding:6px 6px}
     th{font-size:10px}
+    .summary{grid-template-columns:1fr}
+    .tile .num{font-size:17px}
   }
 </style>
 </head>
 <body>
 <header>
   <h1>Lift Command Center</h1>
-  <div class="sub">Standard 20 kg / 44 lb bar &nbsp;|&nbsp; Last updated <span id="updated"></span></div>
+  <div class="sub">Last updated <span id="updated"></span></div>
 </header>
 
 <nav>
-  <a class="bench" href="#bench">Bench Press</a>
-  <a class="deadlift" href="#deadlift">Deadlift</a>
-  <a class="squat" href="#squat">Squat</a>
+  <button class="navbtn bench" data-target="bench">Bench Press</button>
+  <button class="navbtn deadlift" data-target="deadlift">Deadlift</button>
+  <button class="navbtn squat" data-target="squat">Squat</button>
+  <button class="navbtn acc" data-target="accessory">Accessories</button>
   <a class="logbtn" href="https://forms.gle/ZzwRaM5SwKyvxe4p7" target="_blank" rel="noopener">Log a session</a>
 </nav>
 
 <main>
+  <div class="summary" id="summary"></div>
   <div id="sections"></div>
 
   <div class="section accessory" id="accessory">
@@ -218,6 +244,48 @@ function maxFor(liftName) {
     if (top > best) { best = top; when = s.date; detail = `${s.sets}×${s.reps} at ${fmt(top)} kg (${normVar(s.variation)})`; }
   }
   return { kg: best, date: when, detail };
+}
+
+// top summary strip: max + RPE 7 target per lift, no plate detail (it's in the section)
+function summaryTile(lift) {
+  const max = maxFor(lift.name);
+  if (!max.kg) return "";
+  const maxLoad = loadable(max.kg, DATA.bar.kg, DATA.plates.kg);
+  const maxLbLoad = loadable(toLb(max.kg), DATA.bar.lb, DATA.plates.lb);
+  const target = loadable(max.kg * DATA.pct[7], DATA.bar.kg, DATA.plates.kg);
+  const targetLb = loadable(toLb(target.total), DATA.bar.lb, DATA.plates.lb);
+  return `<div class="tile ${lift.key}">
+    <div class="tilename">${lift.name}</div>
+    <div class="tilebody">
+      <div><small>Max completed</small><div class="num">${fmt(maxLoad.total)} kg / ${fmt(maxLbLoad.total)} lb</div></div>
+      <div class="tiletarget"><small>RPE 7 working weight</small><div class="num">${fmt(target.total)} kg / ${fmt(targetLb.total)} lb</div></div>
+    </div>
+    <button class="tilebtn" data-target="${lift.key}">Details &amp; history</button>
+  </div>`;
+}
+
+function toggleSection(key) {
+  const keys = ["bench", "deadlift", "squat", "accessory"];
+  const el = document.getElementById(key);
+  if (!el) return;
+  const willOpen = !el.classList.contains("open");
+  keys.forEach(k => {
+    const node = document.getElementById(k);
+    if (node) node.classList.toggle("open", k === key && willOpen);
+  });
+  document.querySelectorAll("nav button").forEach(b =>
+    b.classList.toggle("active", b.dataset.target === key && willOpen));
+  document.getElementById("summary").classList.toggle("hidden", willOpen);
+  if (willOpen) {
+    const nav = document.querySelector("nav");
+    const top = el.getBoundingClientRect().top + window.scrollY - nav.offsetHeight - 12;
+    window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+  }
+}
+
+function wireNav() {
+  document.querySelectorAll("[data-target]").forEach(b =>
+    b.addEventListener("click", () => toggleSection(b.dataset.target)));
 }
 
 function liftSection(lift) {
@@ -404,6 +472,7 @@ async function main() {
     DATA.updated = DATA.sessions.map(s => s.date).sort().pop();
 
     document.getElementById("updated").textContent = DATA.updated;
+    document.getElementById("summary").innerHTML = DATA.lifts.map(summaryTile).join("");
     document.getElementById("sections").innerHTML = DATA.lifts.map(liftSection).join("");
     document.getElementById("accessoryRows").innerHTML =
       DATA.sessions.filter(s => !DATA.lifts.some(l => l.name === s.lift))
@@ -421,16 +490,19 @@ async function main() {
         .join("");
   } catch (err) {
     console.error("Could not load the lifting log:", err);
+    const fromFile = location.protocol === "file:";
     document.getElementById("updated").textContent = "unavailable";
+    document.getElementById("summary").innerHTML = "";
     document.getElementById("sections").innerHTML = `
       <div class="error">
         <b>Could not load your lifting log from Google Sheets.</b>
-        <p class="note">The dashboard reads the published sheet directly, so nothing is shown
-        until that link works. Check that the sheet is still published to the web
-        (File → Share → Publish to the web → CSV) and that the link in the page matches it.</p>
+        <p class="note">${fromFile
+          ? "This page was opened straight from the file system, which browsers block from reading Google Sheets. Open it through the published site (or any local http:// address) instead."
+          : "The dashboard reads the published sheet directly, so nothing is shown until that link works. Check that the sheet is still published to the web (File → Share → Publish to the web → CSV) and that the link in the page matches it."}</p>
       </div>`;
     document.getElementById("accessoryRows").innerHTML = "";
   }
+  wireNav();
 }
 
 main();
