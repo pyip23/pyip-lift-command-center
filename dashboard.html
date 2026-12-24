@@ -92,6 +92,12 @@
   footer{padding:16px 24px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
 
   .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .devbanner{display:flex;align-items:center;gap:10px;padding:10px 24px;
+    background:#f5c26b;color:#1b1005;font-size:13px;font-weight:700;letter-spacing:.04em;
+    border-bottom:3px solid #ffb02e}
+  .devbanner .dot{width:10px;height:10px;border-radius:50%;background:#2b1a05}
+  .devbanner span{font-weight:600;color:#1b1005}
+  .devpill{padding:6px 12px;border-radius:999px;background:#ffb02e;color:#2b1a05;font-size:12px;font-weight:700;letter-spacing:.06em}
   .logbtn{margin-left:auto;background:#9f7aea;color:#231a33;border:1px solid #7c5bc9;padding:8px 14px;border-radius:999px;font-weight:700;font-size:13px;text-decoration:none}
   .logbtn:hover{background:#b493f0}
 
@@ -116,6 +122,10 @@
 </style>
 </head>
 <body>
+<div class="devbanner">
+  <span class="dot"></span> DEV / TEST VERSION
+  <span>— this is the staging page; the live dashboard is <b>index.html</b></span>
+</div>
 <header>
   <h1>Lift Command Center</h1>
   <div class="sub">Last updated <span id="updated"></span></div>
@@ -126,6 +136,7 @@
   <button class="navbtn deadlift" data-target="deadlift">Deadlift</button>
   <button class="navbtn squat" data-target="squat">Squat</button>
   <button class="navbtn acc" data-target="accessory">Accessories</button>
+  <span class="devpill">DEV</span>
   <a class="logbtn" href="https://forms.gle/ZzwRaM5SwKyvxe4p7" target="_blank" rel="noopener">Log a session</a>
 </nav>
 
