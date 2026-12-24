@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lift Command Center</title>
+<title>PYIP Lift Command Center</title>
 <style>
   :root{
     --bg:#0f1418; --card:#161d23; --card2:#1d252d; --line:#2a343d;
@@ -12,7 +12,8 @@
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;line-height:1.5}
-  header{padding:20px 24px;border-bottom:1px solid var(--line);background:#12181e}
+  header{padding:20px 24px;border-bottom:1px solid var(--line);background:#12181e;display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .version{font-size:12px;font-weight:700;color:var(--muted);border:1px solid var(--line);background:var(--card2);padding:6px 12px;border-radius:999px}
   h1{margin:0;font-size:22px;letter-spacing:.3px}
   .sub{color:var(--muted);font-size:13px;margin-top:4px}
 
@@ -84,7 +85,7 @@
   .side.left{flex-direction:row-reverse}
   .plate{border-radius:5px;padding:6px 8px;font-size:12px;font-weight:600;border:1px solid rgba(255,255,255,.18);min-width:34px;text-align:center;background:#2b3540}
   .p25{background:#b3383a} .p20{background:#2f7a55} .p15{background:#c98a1b} .p10{background:#33608f}
-  .p5{background:#4a5561} .p2{background:#6b7681} .p1{background:#8d97a2}
+  .p5{background:#4a5561} .p2{background:#6b7681} .p1{background:#8d97a2} .p05{background:#a8b2bb}
   .bar{background:#3b4651;border:1px solid var(--line);border-radius:6px;padding:8px 12px;font-size:12px;font-weight:600}
   .note{color:var(--muted);font-size:12px;margin-top:10px}
   .error{background:#fff4f4;border:1px solid #e6b3b3;color:#8b2b2b;border-radius:14px;padding:18px;margin-bottom:22px}
@@ -127,8 +128,11 @@
   <span>— this is the staging page; the live dashboard is <b>index.html</b></span>
 </div>
 <header>
-  <h1>Lift Command Center</h1>
-  <div class="sub">Last updated <span id="updated"></span></div>
+  <div>
+    <h1>PYIP Lift Command Center</h1>
+    <div class="sub">Last updated <span id="updated"></span></div>
+  </div>
+  <span class="version">v2.1.0</span>
 </header>
 
 <nav>
@@ -169,7 +173,7 @@ const DATA = {
   bar: { kg: 20, lb: 44 },
   rpe: [10, 9, 8, 7, 6],
   pct: { 10: 1.00, 9: 0.90, 8: 0.85, 7: 0.80, 6: 0.75 },
-  plates: { kg: [25, 20, 15, 10, 5, 2.5], lb: [45, 35, 25, 10, 5, 2.5] },
+  plates: { kg: [25, 20, 15, 10, 5, 2.5, 1, 0.5], lb: [45, 35, 25, 10, 5, 2.5] },
   lifts: [
     { key: "bench",    name: "Bench Press" },
     { key: "deadlift", name: "Deadlift" },
@@ -180,6 +184,10 @@ const DATA = {
 
 const toLb = kg => kg * 2.20462262;
 const fmt = n => (Math.round(n * 100) / 100).toString().replace(/\.0+$/, "");
+// pounds are shown as the true conversion (1 kg = 2.20462262 lb), rounded to
+// the nearest 0.1 lb; the plate diagrams still use the closest weight that
+// actually loads on the lb plate set.
+const fmtLb = n => (Math.round(n * 10) / 10).toString().replace(/\.0$/, "");
 
 // fewest-plate combination that sums exactly to one side
 function minPlates(perSide, plates) {
@@ -203,11 +211,11 @@ function minPlates(perSide, plates) {
 }
 
 // nearest total weight that can actually be loaded.
-// Every plate in both systems is a multiple of 2.5, so each side must be a
-// multiple of 2.5 — step through those candidates and take the closest one that
-// can be built from real plates.
+// Each side must be a multiple of the smallest plate your gym carries, so the
+// step comes from the plate list itself (2.5 kg for standard plates, 0.5 kg
+// when half-plates are available).
 function loadable(target, bar, plates) {
-  const step = 2.5;
+  const step = Math.min(...plates);
   const perTarget = (target - bar) / 2;
   if (perTarget <= 0) return { total: bar, per: 0, combo: [] };
   const base = Math.round(perTarget / step) * step;
@@ -228,7 +236,8 @@ function plateClass(w) {
   if (w >= 10) return "p15";
   if (w >= 5)  return "p10";
   if (w >= 2)  return "p5";
-  return "p2";
+  if (w >= 1)  return "p1";
+  return "p05";
 }
 
 function barbell(combo, barLabel) {
@@ -268,9 +277,9 @@ function summaryTile(lift) {
     <div class="tilename">${lift.name}</div>
     <div class="tilebody">
       <div class="tilemax"><small>Max completed</small>
-        <div class="num">${fmt(maxLoad.total)} kg <span style="color:var(--muted)">/</span> ${fmt(maxLbLoad.total)} lb</div></div>
+        <div class="num">${fmt(maxLoad.total)} kg <span style="color:var(--muted)">/</span> ${fmtLb(toLb(max.kg))} lb</div></div>
       <div class="tiletarget"><small>RPE 7 working weight</small>
-        <div class="num">${fmt(target.total)} kg <span style="color:var(--muted)">/</span> ${fmt(targetLb.total)} lb</div></div>
+        <div class="num">${fmt(target.total)} kg <span style="color:var(--muted)">/</span> ${fmtLb(toLb(target.total))} lb</div></div>
     </div>
     <button class="tilebtn" data-target="${lift.key}">Details &amp; history</button>
   </div>`;
@@ -293,7 +302,7 @@ function liftSection(lift) {
     for (let i = 0; i < 4; i++) {
       const c = loadable(w, DATA.bar.kg, DATA.plates.kg);
       if (c.total < targetKg) return c;
-      w -= 2.5;
+      w -= Math.min(...DATA.plates.kg);
     }
     return loadable(raw, DATA.bar.kg, DATA.plates.kg);
   };
@@ -347,8 +356,8 @@ function liftSection(lift) {
 
     <div class="headline">
       <div class="kv"><small>RPE 10 — heaviest you've completed</small>
-        <div class="big">${fmt(maxKgLoad.total)} kg <span style="color:var(--muted)">/</span> ${fmt(maxLbLoad.total)} lb</div>
-        <div class="note">Entered as ${fmt(maxKg)} kg; rounded to a weight that actually fits plates. Reference only — this is not today's target.</div>
+        <div class="big">${fmt(maxKgLoad.total)} kg <span style="color:var(--muted)">/</span> ${fmtLb(toLb(maxKg))} lb</div>
+        <div class="note">${maxKgLoad.total === maxKg ? `Logged exactly as ${fmt(maxKg)} kg — it loads with the plates you have. Reference only — this is not today's target.` : `Entered as ${fmt(maxKg)} kg; rounded to a weight that actually fits plates. Reference only — this is not today's target.`}</div>
 
         <h3 class="loadtitle">Plate setup for this max (reference)</h3>
         <div class="loads">
@@ -357,7 +366,7 @@ function liftSection(lift) {
             ${barbell(maxKgLoad.combo, `${DATA.bar.kg} kg bar`)}
           </div>
           <div class="load">
-            <span class="pill lb">LB — ${fmt(maxLbLoad.total)} lb total · ${fmt(maxLbLoad.per)} per side</span>
+            <span class="pill lb">LB — ${fmt(maxLbLoad.total)} lb total · ${fmt(maxLbLoad.per)} per side${maxLbLoad.total !== Math.round(toLb(maxKg) * 10) / 10 ? ` <small style="color:var(--muted)">(closest loadable to ${fmtLb(toLb(maxKg))} lb)</small>` : ""}</span>
             ${barbell(maxLbLoad.combo, `${DATA.bar.lb} lb bar`)}
           </div>
         </div>
@@ -365,7 +374,7 @@ function liftSection(lift) {
 
       <div class="kv targetbox">
         <small>RPE 7 — recommended working weight</small>
-        <div class="big">${fmt(w7kg.total)} kg <span style="color:var(--muted)">/</span> ${fmt(w7lb.total)} lb</div>
+        <div class="big">${fmt(w7kg.total)} kg <span style="color:var(--muted)">/</span> ${fmtLb(toLb(w7kg.total))} lb</div>
         <div class="note">About 3 reps left in the tank.</div>
 
         <h3 class="loadtitle">Plate setup for this working weight</h3>
@@ -375,7 +384,7 @@ function liftSection(lift) {
             ${barbell(w7kg.combo, `${DATA.bar.kg} kg bar`)}
           </div>
           <div class="load">
-            <span class="pill lb">LB — ${fmt(w7lb.total)} lb total · ${fmt(w7lb.per)} per side</span>
+            <span class="pill lb">LB — ${fmt(w7lb.total)} lb total · ${fmt(w7lb.per)} per side${w7lb.total !== Math.round(toLb(w7kg.total) * 10) / 10 ? ` <small style="color:var(--muted)">(closest loadable to ${fmtLb(toLb(w7kg.total))} lb)</small>` : ""}</span>
             ${barbell(w7lb.combo, `${DATA.bar.lb} lb bar`)}
           </div>
         </div>
