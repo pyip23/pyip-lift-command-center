@@ -453,7 +453,11 @@ function toggleSection(key) {
   document.querySelectorAll(".navbtn").forEach(b => b.classList.toggle("active", b.dataset.target === key && willOpen));
   // once a lift is open, the summary is no longer needed — saves scrolling, especially on mobile
   document.getElementById("summary").classList.toggle("hidden", willOpen);
-  if (willOpen) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (willOpen) {
+    const nav = document.querySelector("nav");
+    const top = el.getBoundingClientRect().top + window.scrollY - nav.offsetHeight - 12;
+    window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+  }
 }
 
 function wireNav() {
