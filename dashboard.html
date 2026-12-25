@@ -15,7 +15,7 @@
   body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;line-height:1.5}
   header{padding:20px 24px;border-bottom:1px solid var(--line);background:#12181e;display:flex;align-items:center;justify-content:space-between;gap:16px}
   .brand{display:flex;align-items:center;gap:12px}
-  .logo{width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:#fff}
+  .logo{width:46px;height:46px;border-radius:12px;background:transparent}
   .version{font-size:12px;font-weight:700;color:var(--muted);border:1px solid var(--line);background:var(--card2);padding:6px 12px;border-radius:999px}
   h1{margin:0;font-size:22px;letter-spacing:.3px}
   .sub{color:var(--muted);font-size:13px;margin-top:4px}
@@ -35,6 +35,8 @@
   .tile.bench{border-left:4px solid var(--bench)}
   .tile.deadlift{border-left:4px solid var(--deadlift)}
   .tile.squat{border-left:4px solid var(--squat)}
+  .tilehead{display:flex;align-items:center;gap:10px}
+  .tileimg{width:44px;height:44px;background:transparent;object-fit:contain}
   .tilename{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
   .tilemax{margin-top:8px}
   .tiletarget{margin-top:10px}
@@ -56,7 +58,7 @@
   .section h2{margin:0 0 12px;font-size:20px}
   .lifthead{display:flex;align-items:center;gap:12px;margin-bottom:12px}
   .lifthead h2{margin:0}
-  .liftimg{width:64px;height:64px;border-radius:12px;background:#fff;border:1px solid var(--line);object-fit:contain}
+  .liftimg{width:64px;height:64px;background:transparent;object-fit:contain}
   .section h2 .tag{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.08em;text-transform:uppercase}
 
   .badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;background:var(--card2);border:1px solid var(--line);color:var(--muted)}
@@ -127,6 +129,7 @@
     th{font-size:10px}
     .logo{width:38px;height:38px}
     .liftimg{width:48px;height:48px}
+    .tileimg{width:36px;height:36px}
   }
 </style>
 </head>
@@ -285,7 +288,10 @@ function summaryTile(lift) {
   const target = loadable(max.kg * DATA.pct[7], DATA.bar.kg, DATA.plates.kg);
   const targetLb = loadable(toLb(target.total), DATA.bar.lb, DATA.plates.lb);
   return `<div class="tile ${lift.key}">
-    <div class="tilename">${lift.name}</div>
+    <div class="tilehead">
+      <img class="tileimg" src="assets/${lift.img}" alt="${lift.name} illustration">
+      <div class="tilename">${lift.name}</div>
+    </div>
     <div class="tilebody">
       <div class="tilemax"><small>Max completed</small>
         <div class="num">${fmt(maxLoad.total)} kg <span style="color:var(--muted)">/</span> ${fmtLb(toLb(max.kg))} lb</div></div>
