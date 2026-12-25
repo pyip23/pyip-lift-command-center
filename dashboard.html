@@ -17,6 +17,12 @@
   .brand{display:flex;align-items:center;gap:12px}
   .logo{width:46px;height:46px;border-radius:12px;background:transparent}
   .version{font-size:12px;font-weight:700;color:var(--muted);border:1px solid var(--line);background:var(--card2);padding:6px 12px;border-radius:999px}
+  .changelog{position:relative}
+  .changelog summary{cursor:pointer;list-style:none}
+  .changelogbody{position:absolute;top:100%;right:0;margin-top:8px;min-width:280px;max-width:340px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:12px}
+  .changelogbody b{display:block;margin-bottom:6px;letter-spacing:.06em;text-transform:uppercase;color:var(--txt)}
+  .changelogbody ul{margin:0;padding-left:16px}
+  .changelogbody li{margin-bottom:6px;color:var(--muted)}
   h1{margin:0;font-size:22px;letter-spacing:.3px}
   .sub{color:var(--muted);font-size:13px;margin-top:4px}
 
@@ -146,7 +152,20 @@
       <div class="sub">Last updated <span id="updated"></span></div>
     </div>
   </div>
-  <span class="version">v2.3.0</span>
+  <details class="changelog">
+    <summary class="version">v2.3.0</summary>
+    <div class="changelogbody">
+      <b>Change log</b>
+      <ul>
+        <li><b>v2.3.0</b> — lift illustrations in each section and in the summary tiles; image backgrounds made transparent.</li>
+        <li><b>v2.2.0</b> — PYIP branding: logo in the header, face2 as the favicon.</li>
+        <li><b>v2.1.0</b> — half-plate support (0.5 kg increments) and true kg→lb conversion shown as the headline number.</li>
+        <li><b>v2.0.0</b> — summary tile strip, sections open on demand, lift-colored nav buttons, scroll fix, Accessories and Log a session colors.</li>
+        <li><b>v1.1.0</b> — data pulled live from the published Google Sheet; lb unit parsing fix; lb columns added; “normal” variation label.</li>
+        <li><b>v1.0.0</b> — first version: three lifts, max → RPE 7 recommendation, per-side plate math.</li>
+      </ul>
+    </div>
+  </details>
 </header>
 
 <nav>
