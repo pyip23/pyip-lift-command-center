@@ -54,6 +54,9 @@
   .section.squat{border-left:4px solid var(--squat)}
   .section.accessory{border-left:4px solid #7a8894}
   .section h2{margin:0 0 12px;font-size:20px}
+  .lifthead{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+  .lifthead h2{margin:0}
+  .liftimg{width:64px;height:64px;border-radius:12px;background:#fff;border:1px solid var(--line);object-fit:contain}
   .section h2 .tag{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.08em;text-transform:uppercase}
 
   .badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;background:var(--card2);border:1px solid var(--line);color:var(--muted)}
@@ -115,6 +118,7 @@
     th,td{padding:6px 6px}
     th{font-size:10px}
     .logo{width:38px;height:38px}
+    .liftimg{width:48px;height:48px}
     .summary{grid-template-columns:1fr}
     .tile .num{font-size:17px}
   }
@@ -129,7 +133,7 @@
       <div class="sub">Last updated <span id="updated"></span></div>
     </div>
   </div>
-  <span class="version">v2.2.0</span>
+  <span class="version">v2.3.0</span>
 </header>
 
 <nav>
@@ -171,9 +175,9 @@ const DATA = {
   pct: { 10: 1.00, 9: 0.90, 8: 0.85, 7: 0.80, 6: 0.75 },
   plates: { kg: [25, 20, 15, 10, 5, 2.5, 1, 0.5], lb: [45, 35, 25, 10, 5, 2.5] },
   lifts: [
-    { key: "bench",    name: "Bench Press" },
-    { key: "deadlift", name: "Deadlift" },
-    { key: "squat",    name: "Squat" }
+    { key: "bench",    name: "Bench Press",  img: "benchpress.png" },
+    { key: "deadlift", name: "Deadlift",     img: "deadlift.png" },
+    { key: "squat",    name: "Squat",        img: "squat.png" }
   ],
   sessions: []
 };
@@ -370,7 +374,10 @@ function liftSection(lift) {
   const older = histRows.slice(1);
 
   return `<section class="section ${lift.key}" id="${lift.key}">
-    <h2>${lift.name}</h2>
+    <div class="lifthead">
+      <img class="liftimg" src="assets/${lift.img}" alt="${lift.name} illustration">
+      <h2>${lift.name}</h2>
+    </div>
     <div class="note" style="margin-top:0">Best completed set on record: ${max.detail} on ${max.date}</div>
 
     <div class="headline">
