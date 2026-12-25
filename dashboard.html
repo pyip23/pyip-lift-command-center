@@ -156,10 +156,11 @@
     </div>
   </div>
   <details class="changelog">
-    <summary class="version">v2.3.0</summary>
+    <summary class="version">v2.4.0</summary>
     <div class="changelogbody">
       <b>Change log</b>
       <ul>
+        <li><b>v2.4.0</b> - working weight recommendations snap to 5 kg steps (RPE 9/8/7/6 ladder); range table rows shaded instead of described.</li>
         <li><b>v2.3.0</b> - lift illustrations in each section and in the summary tiles; image backgrounds made transparent.</li>
         <li><b>v2.2.0</b> - PYIP branding: logo in the header, face2 as the favicon.</li>
         <li><b>v2.1.0</b> - half-plate support (0.5 kg increments) and true kg→lb conversion shown as the headline number.</li>
@@ -224,6 +225,8 @@ const fmt = n => (Math.round(n * 100) / 100).toString().replace(/\.0+$/, "");
 // the nearest 0.1 lb; the plate diagrams still use the closest weight that
 // actually loads on the lb plate set.
 const fmtLb = n => (Math.round(n * 10) / 10).toString().replace(/\.0$/, "");
+// recommendations snap to the nearest 5 kg so the bar is easy to load
+const snap = raw => Math.max(DATA.bar.kg, Math.round(raw / 5) * 5);
 
 // fewest-plate combination that sums exactly to one side
 function minPlates(perSide, plates) {
@@ -307,7 +310,7 @@ function summaryTile(lift) {
   const max = maxFor(lift.name);
   const maxLoad = loadable(max.kg, DATA.bar.kg, DATA.plates.kg);
   const maxLbLoad = loadable(toLb(max.kg), DATA.bar.lb, DATA.plates.lb);
-  const target = loadable(max.kg * DATA.pct[7], DATA.bar.kg, DATA.plates.kg);
+  const target = loadable(snap(max.kg * DATA.pct[7]), DATA.bar.kg, DATA.plates.kg);
   const targetLb = loadable(toLb(target.total), DATA.bar.lb, DATA.plates.lb);
   return `<div class="tile ${lift.key}">
     <div class="tilehead">
@@ -330,25 +333,16 @@ function liftSection(lift) {
   const maxKgLoad = loadable(maxKg, DATA.bar.kg, DATA.plates.kg);
   const maxLbLoad = loadable(toLb(maxKg), DATA.bar.lb, DATA.plates.lb);
 
-  const w7kg = loadable(maxKg * DATA.pct[7], DATA.bar.kg, DATA.plates.kg);
+  // recommendations snap to 5 kg so the bar is easy to load. The target (RPE 7)
+  // sets the ladder, and each level steps by 5 kg, capped at the lift's max.
+  const w7kg = loadable(snap(maxKg * DATA.pct[7]), DATA.bar.kg, DATA.plates.kg);
   // lb shown is the closest loadable weight to the kg target, so the two sides agree
   const w7lb = loadable(toLb(w7kg.total), DATA.bar.lb, DATA.plates.lb);
 
-  // only three levels shown: target (RPE 7), one heavier (RPE 8), one lighter (RPE 6)
-  const targetKg = w7kg.total;
-  const stepDown = raw => {
-    let w = raw;
-    for (let i = 0; i < 4; i++) {
-      const c = loadable(w, DATA.bar.kg, DATA.plates.kg);
-      if (c.total < targetKg) return c;
-      w -= Math.min(...DATA.plates.kg);
-    }
-    return loadable(raw, DATA.bar.kg, DATA.plates.kg);
-  };
-
-  const range = [8, 7, 6].map(r => {
-    const raw = maxKg * DATA.pct[r];
-    const kg = r === 7 ? w7kg : (r === 6 ? stepDown(raw) : loadable(raw, DATA.bar.kg, DATA.plates.kg));
+  const ceiling = maxKgLoad.total;
+  const range = [9, 8, 7, 6].map(r => {
+    const kgTotal = Math.min(ceiling, Math.max(DATA.bar.kg, w7kg.total + (r - 7) * 5));
+    const kg = loadable(kgTotal, DATA.bar.kg, DATA.plates.kg);
     return {
       rpe: r,
       kg,
