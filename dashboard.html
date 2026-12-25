@@ -92,6 +92,9 @@
   th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left}
   th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
   td.hi{color:var(--good);font-weight:700}
+  tr.targetrow{background:rgba(84,217,139,.12)}
+  tr.targetrow td{color:var(--good)}
+  .targettag{font-size:11px;font-weight:700;letter-spacing:.04em}
 
   .barbell{display:flex;align-items:center;gap:8px;margin-top:10px}
   .side{display:flex;gap:4px;align-items:center}
@@ -142,7 +145,7 @@
 <body>
 <div class="devbanner">
   <span class="dot"></span> DEV / TEST VERSION
-  <span>— this is the staging page; the live dashboard is <b>index.html</b></span>
+  <span>- this is the staging page; the live dashboard is <b>index.html</b></span>
 </div>
 <header>
   <div class="brand">
@@ -157,12 +160,12 @@
     <div class="changelogbody">
       <b>Change log</b>
       <ul>
-        <li><b>v2.3.0</b> — lift illustrations in each section and in the summary tiles; image backgrounds made transparent.</li>
-        <li><b>v2.2.0</b> — PYIP branding: logo in the header, face2 as the favicon.</li>
-        <li><b>v2.1.0</b> — half-plate support (0.5 kg increments) and true kg→lb conversion shown as the headline number.</li>
-        <li><b>v2.0.0</b> — summary tile strip, sections open on demand, lift-colored nav buttons, scroll fix, Accessories and Log a session colors.</li>
-        <li><b>v1.1.0</b> — data pulled live from the published Google Sheet; lb unit parsing fix; lb columns added; “normal” variation label.</li>
-        <li><b>v1.0.0</b> — first version: three lifts, max → RPE 7 recommendation, per-side plate math.</li>
+        <li><b>v2.3.0</b> - lift illustrations in each section and in the summary tiles; image backgrounds made transparent.</li>
+        <li><b>v2.2.0</b> - PYIP branding: logo in the header, face2 as the favicon.</li>
+        <li><b>v2.1.0</b> - half-plate support (0.5 kg increments) and true kg→lb conversion shown as the headline number.</li>
+        <li><b>v2.0.0</b> - summary tile strip, sections open on demand, lift-colored nav buttons, scroll fix, Accessories and Log a session colors.</li>
+        <li><b>v1.1.0</b> - data pulled live from the published Google Sheet; lb unit parsing fix; lb columns added; “normal” variation label.</li>
+        <li><b>v1.0.0</b> - first version: three lifts, max → RPE 7 recommendation, per-side plate math.</li>
       </ul>
     </div>
   </details>
@@ -183,7 +186,7 @@
 
   <div class="section accessory" id="accessory">
     <h2>Accessories</h2>
-    <div class="note" style="margin-top:0">Tracked for history only — no working-weight target, since these aren't one of your three main lifts.</div>
+    <div class="note" style="margin-top:0">Tracked for history only - no working-weight target, since these aren't one of your three main lifts.</div>
     <div class="tablewrap">
       <table>
         <tr><th>Date</th><th>Lift</th><th>Sets × reps</th><th>Bar load (kg)</th><th>Bar load (lb)</th><th>Plates per side (kg)</th><th>Plates per side (lb)</th></tr>
@@ -199,7 +202,7 @@
 // If this link fails, the page shows an error instead of stale data.
 const SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT9exUBbkSy3G2tYAUYWdrLP-OIezDdQKF9meU3hXGWBy92Nnns8fZ0mWKPT1ubKv7gGb3PDWFOy7b4/pub?gid=1507570923&single=true&output=csv";
 
-// Maxes are computed from the heaviest set on record — no separate "1RM test"
+// Maxes are computed from the heaviest set on record - no separate "1RM test"
 // is needed; the highest completed weight is the RPE 10.
 const DATA = {
   updated: "",
@@ -348,14 +351,13 @@ function liftSection(lift) {
     const kg = r === 7 ? w7kg : (r === 6 ? stepDown(raw) : loadable(raw, DATA.bar.kg, DATA.plates.kg));
     return {
       rpe: r,
-      label: r === 7 ? "Target" : (r === 8 ? "Heavier — if you feel strong" : "Lighter — if you feel off"),
       kg,
       lb: loadable(toLb(kg.total), DATA.bar.lb, DATA.plates.lb)
     };
   });
 
-  const rangeRows = range.map(x => `<tr${x.rpe === 7 ? ' class="hi"' : ''}>
-      <td><b>RPE ${x.rpe}</b> — ${x.label}</td>
+  const rangeRows = range.map(x => `<tr${x.rpe === 7 ? ' class="targetrow"' : ''}>
+      <td><b>RPE ${x.rpe}</b>${x.rpe === 7 ? ' <span class="targettag">&#9733; target</span>' : ""}</td>
       <td>${fmt(x.kg.total)} kg</td><td class="mono">${x.kg.combo.map(fmt).join(" + ")}</td>
       <td>${fmt(x.lb.total)} lb</td><td class="mono">${x.lb.combo.map(fmt).join(" + ")}</td>
     </tr>`).join("");
@@ -394,36 +396,36 @@ function liftSection(lift) {
     <div class="note" style="margin-top:0">Best completed set on record: ${max.detail} on ${max.date}</div>
 
     <div class="headline">
-      <div class="kv"><small>RPE 10 — heaviest you've completed</small>
+      <div class="kv"><small>RPE 10 - heaviest you've completed</small>
         <div class="big">${fmt(maxKgLoad.total)} kg <span style="color:var(--muted)">/</span> ${fmtLb(toLb(maxKg))} lb</div>
-        <div class="note">${maxKgLoad.total === maxKg ? `Logged exactly as ${fmt(maxKg)} kg — it loads with the plates you have. Reference only — this is not today's target.` : `Entered as ${fmt(maxKg)} kg; rounded to a weight that actually fits plates. Reference only — this is not today's target.`}</div>
+        <div class="note">${maxKgLoad.total === maxKg ? `Logged exactly as ${fmt(maxKg)} kg - it loads with the plates you have. Reference only - this is not today's target.` : `Entered as ${fmt(maxKg)} kg; rounded to a weight that actually fits plates. Reference only - this is not today's target.`}</div>
 
         <h3 class="loadtitle">Plate setup for this max (reference)</h3>
         <div class="loads">
           <div class="load">
-            <span class="pill kg">KG — ${fmt(maxKgLoad.total)} kg total · ${fmt(maxKgLoad.per)} per side</span>
+            <span class="pill kg">KG - ${fmt(maxKgLoad.total)} kg total · ${fmt(maxKgLoad.per)} per side</span>
             ${barbell(maxKgLoad.combo, `${DATA.bar.kg} kg bar`)}
           </div>
           <div class="load">
-            <span class="pill lb">LB — ${fmt(maxLbLoad.total)} lb total · ${fmt(maxLbLoad.per)} per side${maxLbLoad.total !== Math.round(toLb(maxKg) * 10) / 10 ? ` <small style="color:var(--muted)">(closest loadable to ${fmtLb(toLb(maxKg))} lb)</small>` : ""}</span>
+            <span class="pill lb">LB - ${fmt(maxLbLoad.total)} lb total · ${fmt(maxLbLoad.per)} per side${maxLbLoad.total !== Math.round(toLb(maxKg) * 10) / 10 ? ` <small style="color:var(--muted)">(closest loadable to ${fmtLb(toLb(maxKg))} lb)</small>` : ""}</span>
             ${barbell(maxLbLoad.combo, `${DATA.bar.lb} lb bar`)}
           </div>
         </div>
       </div>
 
       <div class="kv targetbox">
-        <small>RPE 7 — recommended working weight</small>
+        <small>RPE 7 - recommended working weight</small>
         <div class="big">${fmt(w7kg.total)} kg <span style="color:var(--muted)">/</span> ${fmtLb(toLb(w7kg.total))} lb</div>
         <div class="note">About 3 reps left in the tank.</div>
 
         <h3 class="loadtitle">Plate setup for this working weight</h3>
         <div class="loads">
           <div class="load">
-            <span class="pill kg">KG — ${fmt(w7kg.total)} kg total · ${fmt(w7kg.per)} per side</span>
+            <span class="pill kg">KG - ${fmt(w7kg.total)} kg total · ${fmt(w7kg.per)} per side</span>
             ${barbell(w7kg.combo, `${DATA.bar.kg} kg bar`)}
           </div>
           <div class="load">
-            <span class="pill lb">LB — ${fmt(w7lb.total)} lb total · ${fmt(w7lb.per)} per side${w7lb.total !== Math.round(toLb(w7kg.total) * 10) / 10 ? ` <small style="color:var(--muted)">(closest loadable to ${fmtLb(toLb(w7kg.total))} lb)</small>` : ""}</span>
+            <span class="pill lb">LB - ${fmt(w7lb.total)} lb total · ${fmt(w7lb.per)} per side${w7lb.total !== Math.round(toLb(w7kg.total) * 10) / 10 ? ` <small style="color:var(--muted)">(closest loadable to ${fmtLb(toLb(w7kg.total))} lb)</small>` : ""}</span>
             ${barbell(w7lb.combo, `${DATA.bar.lb} lb bar`)}
           </div>
         </div>
@@ -464,7 +466,7 @@ function parseCsv(text) {
 }
 
 // Google Forms gives headers like Timestamp, Date, Lift, Variation, Unit, Set, Reps, Weight
-// and dates like 12/14/2026 — normalize to YYYY-MM-DD so sorting stays correct.
+// and dates like 12/14/2026 - normalize to YYYY-MM-DD so sorting stays correct.
 function normDate(s) {
   s = (s || "").trim();
   const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
@@ -511,7 +513,7 @@ function toggleSection(key) {
     if (node) node.classList.toggle("open", k === key && willOpen);
   });
   document.querySelectorAll(".navbtn").forEach(b => b.classList.toggle("active", b.dataset.target === key && willOpen));
-  // once a lift is open, the summary is no longer needed — saves scrolling, especially on mobile
+  // once a lift is open, the summary is no longer needed - saves scrolling, especially on mobile
   document.getElementById("summary").classList.toggle("hidden", willOpen);
   if (willOpen) {
     const nav = document.querySelector("nav");
