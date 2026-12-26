@@ -12,6 +12,7 @@
     --bench:#4ea1ff; --deadlift:#ffb02e; --squat:#54d98b;
   }
   *{box-sizing:border-box}
+  [hidden]{display:none !important}
   body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;line-height:1.5}
   header{padding:20px 24px;border-bottom:1px solid var(--line);background:#12181e;display:flex;align-items:center;justify-content:space-between;gap:16px}
   .brand{display:flex;align-items:center;gap:12px}
@@ -65,10 +66,8 @@
   .lifthead{display:flex;align-items:center;gap:12px;margin-bottom:12px}
   .lifthead h2{margin:0}
   .liftimg{width:64px;height:64px;background:transparent;object-fit:contain}
-  .section h2 .tag{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.08em;text-transform:uppercase}
 
   .badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;background:var(--card2);border:1px solid var(--line);color:var(--muted)}
-  .badge.sample{background:#3a2b12;border-color:#6a4d20;color:#ffcf8a}
 
   .headline{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   .kv{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
@@ -102,7 +101,7 @@
   .side.left{flex-direction:row-reverse}
   .plate{border-radius:5px;padding:6px 8px;font-size:12px;font-weight:600;border:1px solid rgba(255,255,255,.18);min-width:34px;text-align:center;background:#2b3540}
   .p25{background:#b3383a} .p20{background:#2f7a55} .p15{background:#c98a1b} .p10{background:#33608f}
-  .p5{background:#4a5561} .p2{background:#6b7681} .p1{background:#8d97a2} .p05{background:#a8b2bb}
+  .p5{background:#4a5561} .p1{background:#8d97a2} .p05{background:#a8b2bb}
   .bar{background:#3b4651;border:1px solid var(--line);border-radius:6px;padding:8px 12px;font-size:12px;font-weight:600}
   .note{color:var(--muted);font-size:12px;margin-top:10px}
   .error{background:#fff4f4;border:1px solid #e6b3b3;color:#8b2b2b;border-radius:14px;padding:18px;margin-bottom:22px}
@@ -110,10 +109,18 @@
   footer{padding:16px 24px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
 
   .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .devbanner{display:flex;align-items:center;gap:10px;padding:10px 24px;
+    background:#f5c26b;color:#1b1005;font-size:13px;font-weight:700;letter-spacing:.04em;
+    border-bottom:3px solid #ffb02e}
+  .devbanner .dot{width:10px;height:10px;border-radius:50%;background:#2b1a05}
+  .devbanner span{font-weight:600;color:#1b1005}
+  .devpill{padding:6px 12px;border-radius:999px;background:#ffb02e;color:#2b1a05;font-size:12px;font-weight:700;letter-spacing:.06em}
   .logbtn{margin-left:auto;background:#9f7aea;color:#231a33;border:1px solid #7c5bc9;padding:8px 14px;border-radius:999px;font-weight:700;font-size:13px;text-decoration:none}
   .logbtn:hover{background:#b493f0}
 
   @media (max-width:760px){
+    .summary{grid-template-columns:1fr}
+    .tile .num{font-size:17px}
     .headline{grid-template-columns:1fr}
     .loads{grid-template-columns:1fr}
     main{padding:14px 12px}
@@ -131,12 +138,14 @@
     .logo{width:38px;height:38px}
     .liftimg{width:48px;height:48px}
     .tileimg{width:36px;height:36px}
-    .summary{grid-template-columns:1fr}
-    .tile .num{font-size:17px}
   }
 </style>
 </head>
 <body>
+<div class="devbanner" hidden>
+  <span class="dot"></span> DEV / TEST VERSION
+  <span>- this is the staging page; the live dashboard is <b>index.html</b></span>
+</div>
 <header>
   <div class="brand">
     <img class="logo" src="assets/face2.png" alt="PYIP Lift Command Center logo">
@@ -146,16 +155,17 @@
     </div>
   </div>
   <details class="changelog">
-    <summary class="version">v2.4.0</summary>
+    <summary class="version" id="version">v2.5.0</summary>
     <div class="changelogbody">
       <b>Change log</b>
       <ul>
+        <li><b>v2.5.0</b> - cleanup for sharing: one CONFIG block at the top, safer CSV parsing, lift-name matching with aliases, empty-lift guard, the staging banner is now a flag so dashboard.html and index.html are the same file.</li>
         <li><b>v2.4.0</b> - working weight recommendations snap to 5 kg steps (RPE 9/8/7/6 ladder); range table rows shaded instead of described.</li>
         <li><b>v2.3.0</b> - lift illustrations in each section and in the summary tiles; image backgrounds made transparent.</li>
         <li><b>v2.2.0</b> - PYIP branding: logo in the header, face2 as the favicon.</li>
         <li><b>v2.1.0</b> - half-plate support (0.5 kg increments) and true kg→lb conversion shown as the headline number.</li>
         <li><b>v2.0.0</b> - summary tile strip, sections open on demand, lift-colored nav buttons, scroll fix, Accessories and Log a session colors.</li>
-        <li><b>v1.1.0</b> - data pulled live from the published Google Sheet; lb unit parsing fix; lb columns added; “normal” variation label.</li>
+        <li><b>v1.1.0</b> - data pulled live from the published Google Sheet; lb unit parsing fix; lb columns added; "normal" variation label.</li>
         <li><b>v1.0.0</b> - first version: three lifts, max → RPE 7 recommendation, per-side plate math.</li>
       </ul>
     </div>
@@ -167,7 +177,8 @@
   <button class="navbtn deadlift" data-target="deadlift">Deadlift</button>
   <button class="navbtn squat" data-target="squat">Squat</button>
   <button class="navbtn acc" data-target="accessory">Accessories</button>
-  <a class="logbtn" href="https://forms.gle/ZzwRaM5SwKyvxe4p7" target="_blank" rel="noopener">Log a session</a>
+  <span class="devpill" hidden>DEV</span>
+  <a class="logbtn" id="logLink" href="https://forms.gle/ZzwRaM5SwKyvxe4p7" target="_blank" rel="noopener">Log a session</a>
 </nav>
 
 <main>
@@ -186,27 +197,54 @@
   </div>
 </main>
 
-<script>
-// The lifting log comes from a published Google Sheet (fed by the Google Form).
-// Google Sheet > File > Share > Publish to the web > CSV, then paste the link here.
-// If this link fails, the page shows an error instead of stale data.
-const SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT9exUBbkSy3G2tYAUYWdrLP-OIezDdQKF9meU3hXGWBy92Nnns8fZ0mWKPT1ubKv7gGb3PDWFOy7b4/pub?gid=1507570923&single=true&output=csv";
+<footer>
+  Numbers come straight from a published Google Sheet fed by the log form - nothing is hardcoded.
+  To make this page your own, edit the CONFIG block at the top of the script and point it at your own sheet.
+</footer>
 
-// Maxes are computed from the heaviest set on record - no separate "1RM test"
-// is needed; the highest completed weight is the RPE 10.
+<script>
+/* ---------------------------------------------------------------------
+   CONFIG - the only things you need to change to make this your own page.
+   1. SHEET_CSV  Google Sheet > File > Share > Publish to the web > CSV
+   2. FORM_URL   the Google Form your sessions are logged through
+   3. bar/plates your gym's bar and the plates you actually have. The
+      smallest plate must divide evenly into every other plate, otherwise
+      some weights cannot be built.
+   4. lifts      the three main lifts. "name" is what you type in the
+      Lift column of the sheet; "aliases" are other spellings accepted.
+   5. STAGING    true = show the DEV banner (dashboard.html),
+                 false = the live page (index.html). Nothing else differs.
+   --------------------------------------------------------------------- */
+const SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT9exUBbkSy3G2tYAUYWdrLP-OIezDdQKF9meU3hXGWBy92Nnns8fZ0mWKPT1ubKv7gGb3PDWFOy7b4/pub?gid=1507570923&single=true&output=csv";
+const FORM_URL  = "https://forms.gle/ZzwRaM5SwKyvxe4p7";
+const VERSION   = "v2.5.0";
+const STAGING   = false;  // dashboard.html uses true
+// you can also preview the staging banner on any copy by adding ?dev=1 to the URL
+const DEV_MODE  = STAGING || /[?&]dev=1/.test(location.search);
+const SNAP_STEP = 5;   // recommendations snap to this many kg so the bar is easy to load
+
+// Maxes are the heaviest completed set on record - no separate 1RM test is
+// needed; the highest weight you actually finished is the RPE 10.
 const DATA = {
   updated: "",
   bar: { kg: 20, lb: 44 },
-  rpe: [10, 9, 8, 7, 6],
   pct: { 10: 1.00, 9: 0.90, 8: 0.85, 7: 0.80, 6: 0.75 },
   plates: { kg: [25, 20, 15, 10, 5, 2.5, 1, 0.5], lb: [45, 35, 25, 10, 5, 2.5] },
   lifts: [
-    { key: "bench",    name: "Bench Press",  img: "benchpress.png" },
-    { key: "deadlift", name: "Deadlift",     img: "deadlift.png" },
-    { key: "squat",    name: "Squat",        img: "squat.png" }
+    { key: "bench",    name: "Bench Press",  img: "benchpress.png", aliases: ["bench"] },
+    { key: "deadlift", name: "Deadlift",     img: "deadlift.png",   aliases: ["deadlift"] },
+    { key: "squat",    name: "Squat",        img: "squat.png",      aliases: ["squat"] }
   ],
   sessions: []
 };
+
+// sanity check: every plate in a list must be a multiple of the smallest one,
+// otherwise some weights cannot be assembled and the plate math breaks.
+for (const unit of ["kg", "lb"]) {
+  const smallest = Math.min(...DATA.plates[unit]);
+  const bad = DATA.plates[unit].filter(p => Math.round(p % smallest * 100) !== 0);
+  if (bad.length) console.warn(`Check CONFIG: ${bad.join(", ")} plates cannot be built from ${smallest} plates.`);
+}
 
 const toLb = kg => kg * 2.20462262;
 const fmt = n => (Math.round(n * 100) / 100).toString().replace(/\.0+$/, "");
@@ -214,8 +252,10 @@ const fmt = n => (Math.round(n * 100) / 100).toString().replace(/\.0+$/, "");
 // the nearest 0.1 lb; the plate diagrams still use the closest weight that
 // actually loads on the lb plate set.
 const fmtLb = n => (Math.round(n * 10) / 10).toString().replace(/\.0$/, "");
-// recommendations snap to the nearest 5 kg so the bar is easy to load
-const snap = raw => Math.max(DATA.bar.kg, Math.round(raw / 5) * 5);
+// recommendations snap to the configured step so the bar is easy to load
+const snap = raw => Math.max(DATA.bar.kg, Math.round(raw / SNAP_STEP) * SNAP_STEP);
+// anything typed into the sheet is escaped before it goes into the page
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
 
 // fewest-plate combination that sums exactly to one side
 function minPlates(perSide, plates) {
@@ -277,83 +317,96 @@ function barbell(combo, barLabel) {
     </div>`;
 }
 
+// one plate diagram, labelled in kg or lb. The lb side can only land on whole
+// plate steps, so it notes when the closest loadable weight differs from the
+// true kg -> lb conversion.
+function loadBox(load, unit, exactTotal) {
+  const bar = unit === "kg" ? DATA.bar.kg : DATA.bar.lb;
+  const note = unit === "lb" && Math.abs(load.total - exactTotal) > 0.05
+    ? ` <small style="color:var(--muted)">(closest loadable to ${fmtLb(exactTotal)} lb)</small>` : "";
+  return `<div class="load">
+      <span class="pill ${unit}">${unit.toUpperCase()} - ${fmt(load.total)} ${unit} total · ${fmt(load.per)} per side${note}</span>
+      ${barbell(load.combo, `${bar} ${unit} bar`)}
+    </div>`;
+}
+
 // "unspecified" (or blank) means a plain/normal version of the lift
 function normVar(v) {
   v = (v || "").trim();
   return (!v || v.toLowerCase() === "unspecified") ? "normal" : v;
 }
 
+// a session counts as a main lift when the Lift column matches the lift name
+// or one of its aliases (case and spacing don't matter)
+function isMainLift(lift, sessionLift) {
+  const name = String(sessionLift || "").trim().toLowerCase();
+  return lift.name.toLowerCase() === name || lift.aliases.some(a => a === name);
+}
+
 // heaviest completed set on record = that lift's RPE 10
-function maxFor(liftName) {
+function maxFor(lift) {
   let best = 0, when = "", detail = "";
   for (const s of DATA.sessions) {
-    if (s.lift !== liftName) continue;
+    if (!isMainLift(lift, s.lift)) continue;
     const top = Math.max(...s.kg);
     if (top > best) { best = top; when = s.date; detail = `${s.sets}×${s.reps} at ${fmt(top)} kg (${normVar(s.variation)})`; }
   }
   return { kg: best, date: when, detail };
 }
 
-// top summary strip: max + RPE 7 target per lift, no plate detail (it's in the section)
+// quick-glance tile: max + RPE 7 target for each main lift
 function summaryTile(lift) {
-  const max = maxFor(lift.name);
-  if (!max.kg) return "";
-  const maxLoad = loadable(max.kg, DATA.bar.kg, DATA.plates.kg);
-  const maxLbLoad = loadable(toLb(max.kg), DATA.bar.lb, DATA.plates.lb);
+  const max = maxFor(lift);
+  if (!max.kg) {
+    return `<div class="tile ${lift.key}">
+      <div class="tilehead">
+        <img class="tileimg" src="assets/${lift.img}" alt="${lift.name} illustration">
+        <div class="tilename">${lift.name}</div>
+      </div>
+      <div class="note" style="margin-top:8px">No sessions logged for this lift yet.</div>
+      <button class="tilebtn" data-target="${lift.key}">Details &amp; history</button>
+    </div>`;
+  }
   const target = loadable(snap(max.kg * DATA.pct[7]), DATA.bar.kg, DATA.plates.kg);
-  const targetLb = loadable(toLb(target.total), DATA.bar.lb, DATA.plates.lb);
   return `<div class="tile ${lift.key}">
     <div class="tilehead">
       <img class="tileimg" src="assets/${lift.img}" alt="${lift.name} illustration">
       <div class="tilename">${lift.name}</div>
     </div>
     <div class="tilebody">
-      <div><small>Max completed</small><div class="num">${fmt(maxLoad.total)} kg / ${fmtLb(toLb(max.kg))} lb</div></div>
-      <div class="tiletarget"><small>RPE 7 working weight</small><div class="num">${fmt(target.total)} kg / ${fmtLb(toLb(target.total))} lb</div></div>
+      <div class="tilemax"><small>Max completed</small>
+        <div class="num">${fmt(max.kg)} kg <span style="color:var(--muted)">/</span> ${fmtLb(toLb(max.kg))} lb</div></div>
+      <div class="tiletarget"><small>RPE 7 working weight</small>
+        <div class="num">${fmt(target.total)} kg <span style="color:var(--muted)">/</span> ${fmtLb(toLb(target.total))} lb</div></div>
     </div>
     <button class="tilebtn" data-target="${lift.key}">Details &amp; history</button>
   </div>`;
 }
 
-function toggleSection(key) {
-  const keys = ["bench", "deadlift", "squat", "accessory"];
-  const el = document.getElementById(key);
-  if (!el) return;
-  const willOpen = !el.classList.contains("open");
-  keys.forEach(k => {
-    const node = document.getElementById(k);
-    if (node) node.classList.toggle("open", k === key && willOpen);
-  });
-  document.querySelectorAll("nav button").forEach(b =>
-    b.classList.toggle("active", b.dataset.target === key && willOpen));
-  document.getElementById("summary").classList.toggle("hidden", willOpen);
-  if (willOpen) {
-    const nav = document.querySelector("nav");
-    const top = el.getBoundingClientRect().top + window.scrollY - nav.offsetHeight - 12;
-    window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
-  }
-}
-
-function wireNav() {
-  document.querySelectorAll("[data-target]").forEach(b =>
-    b.addEventListener("click", () => toggleSection(b.dataset.target)));
-}
-
 function liftSection(lift) {
-  const max = maxFor(lift.name);
+  const max = maxFor(lift);
+  if (!max.kg) {
+    return `<section class="section ${lift.key}" id="${lift.key}">
+      <div class="lifthead">
+        <img class="liftimg" src="assets/${lift.img}" alt="${lift.name} illustration">
+        <h2>${lift.name}</h2>
+      </div>
+      <div class="note" style="margin-top:0">No sessions logged for this lift yet - submit one with the form and it will show up here.</div>
+    </section>`;
+  }
   const maxKg = max.kg;
   const maxKgLoad = loadable(maxKg, DATA.bar.kg, DATA.plates.kg);
   const maxLbLoad = loadable(toLb(maxKg), DATA.bar.lb, DATA.plates.lb);
 
-  // recommendations snap to 5 kg so the bar is easy to load. The target (RPE 7)
-  // sets the ladder, and each level steps by 5 kg, capped at the lift's max.
+  // recommendations snap to SNAP_STEP kg. The target (RPE 7) sets the ladder,
+  // and each level steps by SNAP_STEP kg, capped at the lift's max.
   const w7kg = loadable(snap(maxKg * DATA.pct[7]), DATA.bar.kg, DATA.plates.kg);
   // lb shown is the closest loadable weight to the kg target, so the two sides agree
   const w7lb = loadable(toLb(w7kg.total), DATA.bar.lb, DATA.plates.lb);
 
-  const ceiling = maxKgLoad.total;
+  const ceiling = maxKg;
   const range = [9, 8, 7, 6].map(r => {
-    const kgTotal = Math.min(ceiling, Math.max(DATA.bar.kg, w7kg.total + (r - 7) * 5));
+    const kgTotal = Math.min(ceiling, Math.max(DATA.bar.kg, w7kg.total + (r - 7) * SNAP_STEP));
     const kg = loadable(kgTotal, DATA.bar.kg, DATA.plates.kg);
     return {
       rpe: r,
@@ -368,7 +421,7 @@ function liftSection(lift) {
       <td>${fmt(x.lb.total)} lb</td><td class="mono">${x.lb.combo.map(fmt).join(" + ")}</td>
     </tr>`).join("");
 
-  const histRows = DATA.sessions.filter(s => s.lift === lift.name)
+  const histRows = DATA.sessions.filter(s => isMainLift(lift, s.lift))
     .sort((a, b) => b.date.localeCompare(a.date))
     .map(s => {
       const top = Math.max(...s.kg);
@@ -387,7 +440,7 @@ function liftSection(lift) {
         <td class="mono">${rampLb}</td>
         <td class="mono">${cKg.combo.map(fmt).join(" + ")} <span style="color:var(--muted)">(${fmt(cKg.per)})</span></td>
         <td class="mono">${cLb.combo.map(fmt).join(" + ")} <span style="color:var(--muted)">(${fmt(cLb.per)})</span></td>
-        <td>${normVar(s.variation)}</td>
+        <td>${esc(normVar(s.variation))}</td>
       </tr>`;
     });
 
@@ -408,14 +461,8 @@ function liftSection(lift) {
 
         <h3 class="loadtitle">Plate setup for this max (reference)</h3>
         <div class="loads">
-          <div class="load">
-            <span class="pill kg">KG - ${fmt(maxKgLoad.total)} kg total · ${fmt(maxKgLoad.per)} per side</span>
-            ${barbell(maxKgLoad.combo, `${DATA.bar.kg} kg bar`)}
-          </div>
-          <div class="load">
-            <span class="pill lb">LB - ${fmt(maxLbLoad.total)} lb total · ${fmt(maxLbLoad.per)} per side${maxLbLoad.total !== Math.round(toLb(maxKg) * 10) / 10 ? ` <small style="color:var(--muted)">(closest loadable to ${fmtLb(toLb(maxKg))} lb)</small>` : ""}</span>
-            ${barbell(maxLbLoad.combo, `${DATA.bar.lb} lb bar`)}
-          </div>
+          ${loadBox(maxKgLoad, "kg", maxKg)}
+          ${loadBox(maxLbLoad, "lb", toLb(maxKg))}
         </div>
       </div>
 
@@ -426,14 +473,8 @@ function liftSection(lift) {
 
         <h3 class="loadtitle">Plate setup for this working weight</h3>
         <div class="loads">
-          <div class="load">
-            <span class="pill kg">KG - ${fmt(w7kg.total)} kg total · ${fmt(w7kg.per)} per side</span>
-            ${barbell(w7kg.combo, `${DATA.bar.kg} kg bar`)}
-          </div>
-          <div class="load">
-            <span class="pill lb">LB - ${fmt(w7lb.total)} lb total · ${fmt(w7lb.per)} per side${w7lb.total !== Math.round(toLb(w7kg.total) * 10) / 10 ? ` <small style="color:var(--muted)">(closest loadable to ${fmtLb(toLb(w7kg.total))} lb)</small>` : ""}</span>
-            ${barbell(w7lb.combo, `${DATA.bar.lb} lb bar`)}
-          </div>
+          ${loadBox(w7kg, "kg", w7kg.total)}
+          ${loadBox(w7lb, "lb", toLb(w7kg.total))}
         </div>
       </div>
     </div>
@@ -459,25 +500,50 @@ function liftSection(lift) {
   </section>`;
 }
 
+// CSV reader that understands quoted cells, so a lift or note containing a
+// comma does not split into the wrong columns.
 function parseCsv(text) {
-  const lines = text.trim().split(/\r?\n/);
-  if (lines.length < 2) return [];
-  const head = lines[0].split(",").map(h => h.trim().toLowerCase().replace(/[^a-z0-9]/g, ""));
-  return lines.slice(1).map(line => {
-    const cells = line.split(",").map(c => c.trim());
-    const row = {};
-    head.forEach((h, i) => row[h] = cells[i] || "");
-    return row;
+  const rows = [];
+  let row = [], field = "", inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') { field += "\""; i++; }   // "" inside a quoted cell
+        else inQuotes = false;
+      } else {
+        field += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ",") {
+      row.push(field); field = "";
+    } else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      if (field !== "" || row.length) { row.push(field); rows.push(row); row = []; field = ""; }
+    } else {
+      field += ch;
+    }
+  }
+  if (field !== "" || row.length) { row.push(field); rows.push(row); }
+
+  if (rows.length < 2) return [];
+  const head = rows[0].map(h => h.trim().toLowerCase().replace(/[^a-z0-9]/g, ""));
+  return rows.slice(1).map(cells => {
+    const out = {};
+    head.forEach((h, i) => out[h] = (cells[i] || "").trim());
+    return out;
   });
 }
 
 // Google Forms gives headers like Timestamp, Date, Lift, Variation, Unit, Set, Reps, Weight
-// and dates like 12/14/2026 - normalize to YYYY-MM-DD so sorting stays correct.
+// and dates like 12/14/2026 or 12/14/2026 10:30:00. Everything is normalized to
+// YYYY-MM-DD so sorting stays correct.
 function normDate(s) {
   s = (s || "").trim();
-  const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-  if (m) return `${m[3]}-${m[1].padStart(2, "0")}-${m[2].padStart(2, "0")}`;
-  return s.slice(0, 10);
+  const us = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (us) return `${us[3]}-${us[1].padStart(2, "0")}-${us[2].padStart(2, "0")}`;
+  return s.slice(0, 10);   // already ISO: 2026-12-14T10:30:00
 }
 
 function pick(row, names) {
@@ -510,7 +576,38 @@ async function loadSessions() {
   return rows;
 }
 
+function toggleSection(key) {
+  const el = document.getElementById(key);
+  if (!el) return;
+  const willOpen = !el.classList.contains("open");
+  ["bench", "deadlift", "squat", "accessory"].forEach(k => {
+    const node = document.getElementById(k);
+    if (node) node.classList.toggle("open", k === key && willOpen);
+  });
+  document.querySelectorAll(".navbtn").forEach(b => b.classList.toggle("active", b.dataset.target === key && willOpen));
+  // once a lift is open, the summary is no longer needed - saves scrolling, especially on mobile
+  document.getElementById("summary").classList.toggle("hidden", willOpen);
+  if (willOpen) {
+    const nav = document.querySelector("nav");
+    const top = el.getBoundingClientRect().top + window.scrollY - nav.offsetHeight - 12;
+    window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+  }
+}
+
+function wireNav() {
+  document.querySelectorAll("[data-target]").forEach(el => {
+    el.addEventListener("click", () => toggleSection(el.dataset.target));
+  });
+}
+
 async function main() {
+  document.getElementById("version").textContent = VERSION;
+  document.getElementById("logLink").href = FORM_URL;
+  if (DEV_MODE) {
+    document.querySelector(".devbanner").removeAttribute("hidden");
+    document.querySelector(".devpill").removeAttribute("hidden");
+  }
+
   try {
     DATA.sessions = await loadSessions();
     DATA.updated = DATA.sessions.map(s => s.date).sort().pop();
@@ -519,13 +616,13 @@ async function main() {
     document.getElementById("summary").innerHTML = DATA.lifts.map(summaryTile).join("");
     document.getElementById("sections").innerHTML = DATA.lifts.map(liftSection).join("");
     document.getElementById("accessoryRows").innerHTML =
-      DATA.sessions.filter(s => !DATA.lifts.some(l => l.name === s.lift))
+      DATA.sessions.filter(s => !DATA.lifts.some(l => isMainLift(l, s.lift)))
         .sort((a, b) => b.date.localeCompare(a.date))
         .map(s => {
           const top = Math.max(...s.kg);
           const cKg = loadable(top, DATA.bar.kg, DATA.plates.kg);
           const cLb = loadable(toLb(cKg.total), DATA.bar.lb, DATA.plates.lb);
-          return `<tr><td>${s.date}</td><td>${s.lift}</td><td class="mono">${s.sets}×${s.reps}</td>
+          return `<tr><td>${s.date}</td><td>${esc(s.lift)}</td><td class="mono">${s.sets}×${s.reps}</td>
             <td class="mono">${fmt(cKg.total)} kg</td>
             <td class="mono">${fmt(cLb.total)} lb</td>
             <td class="mono">${cKg.combo.map(fmt).join(" + ")} <span style="color:var(--muted)">(${fmt(cKg.per)})</span></td>
@@ -534,15 +631,14 @@ async function main() {
         .join("");
   } catch (err) {
     console.error("Could not load the lifting log:", err);
-    const fromFile = location.protocol === "file:";
     document.getElementById("updated").textContent = "unavailable";
-    document.getElementById("summary").innerHTML = "";
+    const fromFile = location.protocol === "file:";
     document.getElementById("sections").innerHTML = `
       <div class="error">
         <b>Could not load your lifting log from Google Sheets.</b>
         <p class="note">${fromFile
-          ? "This page was opened straight from the file system, which browsers block from reading Google Sheets. Open it through the published site (or any local http:// address) instead."
-          : "The dashboard reads the published sheet directly, so nothing is shown until that link works. Check that the sheet is still published to the web (File → Share → Publish to the web → CSV) and that the link in the page matches it."}</p>
+          ? "You opened this page as a local file, and browsers block a file:// page from fetching data from another site. Serve the folder with any local web server instead - for example <span class=\"mono\">python -m http.server 8000</span> - then open <span class=\"mono\">http://localhost:8000/</span>."
+          : "The dashboard reads the published sheet directly, so nothing is shown until that link works. Check that the sheet is still published to the web (File > Share > Publish to the web > CSV) and that the link in the page matches it."}</p>
       </div>`;
     document.getElementById("accessoryRows").innerHTML = "";
   }
