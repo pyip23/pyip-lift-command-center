@@ -1,9 +1,22 @@
 # Lift Command Center
 
-Tracks bench press, deadlift and squat: the heaviest completed set (treated as RPE 10)
-and the recommended RPE 7 working weight, with plate loading per side in kg and lb.
-Working weights snap to 5 kg steps (RPE 9 / 8 / 7 / 6 ladder) so the bar is easy to load.
+## Why this page exists
 
+I started weightlifting as a beginner, and two things were confusing at the same time:
+knowing what my actual max is (and what weight I should be working at), and figuring out
+which plates to put on the bar to reach that number. This dashboard answers both in one
+glance, so I can study the plate loading before going to the gym, or look it up quickly
+while standing at the rack.
+
+## What it shows
+
+- Bench press, deadlift and squat: the heaviest completed set (treated as RPE 10) and
+  the recommended RPE 7 working weight for the day.
+- The exact plates per side for each of those weights, in kg and lb, so the
+  recommendation is a load you can physically build on the bar.
+- Session history per lift, plus accessory work tracked for reference.
+
+Working weights snap to 5 kg steps (RPE 9 / 8 / 7 / 6 ladder) so the bar is easy to load.
 Standard bar: 20 kg / 44 lb.
 
 ## How it works
