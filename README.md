@@ -38,7 +38,6 @@ Standard bar: 20 kg / 44 lb.
 |---|---|
 | `index.html` | The live hosted dashboard |
 | `staging.html` | Staging copy, identical except the `STAGING` flag |
-| `dashboard.html` | Optional redirect to `staging.html` for old links; safe to delete |
 | `assets/` | Logo/favicon and the three lift illustrations |
 | `README.md` | This file |
 
