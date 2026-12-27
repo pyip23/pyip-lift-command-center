@@ -20,10 +20,13 @@
   .version{font-size:12px;font-weight:700;color:var(--muted);border:1px solid var(--line);background:var(--card2);padding:6px 12px;border-radius:999px}
   .changelog{position:relative;z-index:20}
   .changelog summary{cursor:pointer;list-style:none}
-  .changelogbody{position:absolute;top:100%;right:0;margin-top:8px;min-width:280px;max-width:340px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:12px;z-index:30;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+  .changelogbody{position:absolute;top:100%;right:0;margin-top:8px;min-width:280px;max-width:340px;max-height:320px;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:12px;z-index:30;box-shadow:0 6px 18px rgba(0,0,0,.35)}
   .changelogbody b{display:block;margin-bottom:6px;letter-spacing:.06em;text-transform:uppercase;color:var(--txt)}
   .changelogbody ul{margin:0;padding-left:16px}
   .changelogbody li{margin-bottom:6px;color:var(--muted)}
+  .older{margin-top:10px}
+  .older summary{color:var(--muted);font-size:12px;font-weight:600}
+  .older ul{margin-top:8px}
   h1{margin:0;font-size:22px;letter-spacing:.3px}
   .sub{color:var(--muted);font-size:13px;margin-top:4px}
 
@@ -144,7 +147,7 @@
 <body>
 <div class="devbanner" hidden>
   <span class="dot"></span> DEV / TEST VERSION
-  <span>- this is the staging page; the live dashboard is <b>index.html</b></span>
+  <span>- this is the staging page</span>
 </div>
 <header>
   <div class="brand">
@@ -155,19 +158,25 @@
     </div>
   </div>
   <details class="changelog">
-    <summary class="version" id="version">v2.5.0</summary>
+    <summary class="version" id="version">v2.6.0</summary>
     <div class="changelogbody">
       <b>Change log</b>
       <ul>
-        <li><b>v2.5.0</b> - cleanup for sharing: one CONFIG block at the top, safer CSV parsing, lift-name matching with aliases, empty-lift guard, the staging banner is now a flag so dashboard.html and index.html are the same file.</li>
-        <li><b>v2.4.0</b> - working weight recommendations snap to 5 kg steps (RPE 9/8/7/6 ladder); range table rows shaded instead of described.</li>
-        <li><b>v2.3.0</b> - lift illustrations in each section and in the summary tiles; image backgrounds made transparent.</li>
-        <li><b>v2.2.0</b> - PYIP branding: logo in the header, face2 as the favicon.</li>
-        <li><b>v2.1.0</b> - half-plate support (0.5 kg increments) and true kg→lb conversion shown as the headline number.</li>
-        <li><b>v2.0.0</b> - summary tile strip, sections open on demand, lift-colored nav buttons, scroll fix, Accessories and Log a session colors.</li>
-        <li><b>v1.1.0</b> - data pulled live from the published Google Sheet; lb unit parsing fix; lb columns added; "normal" variation label.</li>
-        <li><b>v1.0.0</b> - first version: three lifts, max → RPE 7 recommendation, per-side plate math.</li>
+        <li><b>v2.6.0</b> - staging page renamed to staging.html, "Log a session" now opens the Gemini chat, change log collapses older entries.</li>
+        <li><b>v2.5.0</b> - cleanup for sharing: one CONFIG block at the top, safer CSV parsing, lift-name matching with aliases, empty-lift guard, the staging banner is now a flag so staging.html and index.html are the same file.</li>
       </ul>
+      <details class="older">
+        <summary>Older updates (7)</summary>
+        <ul>
+          <li><b>v2.4.0</b> - working weight recommendations snap to 5 kg steps (RPE 9/8/7/6 ladder); range table rows shaded instead of described.</li>
+          <li><b>v2.3.0</b> - lift illustrations in each section and in the summary tiles; image backgrounds made transparent.</li>
+          <li><b>v2.2.0</b> - PYIP branding: logo in the header, face2 as the favicon.</li>
+          <li><b>v2.1.0</b> - half-plate support (0.5 kg increments) and true kg→lb conversion shown as the headline number.</li>
+          <li><b>v2.0.0</b> - summary tile strip, sections open on demand, lift-colored nav buttons, scroll fix, Accessories and Log a session colors.</li>
+          <li><b>v1.1.0</b> - data pulled live from the published Google Sheet; lb unit parsing fix; lb columns added; "normal" variation label.</li>
+          <li><b>v1.0.0</b> - first version: three lifts, max → RPE 7 recommendation, per-side plate math.</li>
+        </ul>
+      </details>
     </div>
   </details>
 </header>
@@ -178,7 +187,7 @@
   <button class="navbtn squat" data-target="squat">Squat</button>
   <button class="navbtn acc" data-target="accessory">Accessories</button>
   <span class="devpill" hidden>DEV</span>
-  <a class="logbtn" id="logLink" href="https://forms.gle/ZzwRaM5SwKyvxe4p7" target="_blank" rel="noopener">Log a session</a>
+  <a class="logbtn" id="logLink" href="https://gemini.google.com/app/3e6f3b7b2294d32c" target="_blank" rel="noopener">Log a session</a>
 </nav>
 
 <main>
@@ -198,27 +207,26 @@
 </main>
 
 <footer>
-  Numbers come straight from a published Google Sheet fed by the log form - nothing is hardcoded.
-  To make this page your own, edit the CONFIG block at the top of the script and point it at your own sheet.
+  Data comes from a published Google Sheet. Questions or feedback - contact PYIP.
 </footer>
 
 <script>
 /* ---------------------------------------------------------------------
    CONFIG - the only things you need to change to make this your own page.
    1. SHEET_CSV  Google Sheet > File > Share > Publish to the web > CSV
-   2. FORM_URL   the Google Form your sessions are logged through
+   2. LOG_URL    the link the "Log a session" button opens
    3. bar/plates your gym's bar and the plates you actually have. The
       smallest plate must divide evenly into every other plate, otherwise
       some weights cannot be built.
    4. lifts      the three main lifts. "name" is what you type in the
       Lift column of the sheet; "aliases" are other spellings accepted.
-   5. STAGING    true = show the DEV banner (dashboard.html),
+   5. STAGING    true = show the DEV banner (staging.html),
                  false = the live page (index.html). Nothing else differs.
    --------------------------------------------------------------------- */
 const SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT9exUBbkSy3G2tYAUYWdrLP-OIezDdQKF9meU3hXGWBy92Nnns8fZ0mWKPT1ubKv7gGb3PDWFOy7b4/pub?gid=1507570923&single=true&output=csv";
-const FORM_URL  = "https://forms.gle/ZzwRaM5SwKyvxe4p7";
-const VERSION   = "v2.5.0";
-const STAGING   = false;  // dashboard.html uses true
+const LOG_URL   = "https://gemini.google.com/app/3e6f3b7b2294d32c";
+const VERSION   = "v2.6.0";
+const STAGING   = false;  // staging.html uses true
 // you can also preview the staging banner on any copy by adding ?dev=1 to the URL
 const DEV_MODE  = STAGING || /[?&]dev=1/.test(location.search);
 const SNAP_STEP = 5;   // recommendations snap to this many kg so the bar is easy to load
@@ -602,7 +610,7 @@ function wireNav() {
 
 async function main() {
   document.getElementById("version").textContent = VERSION;
-  document.getElementById("logLink").href = FORM_URL;
+  document.getElementById("logLink").href = LOG_URL;
   if (DEV_MODE) {
     document.querySelector(".devbanner").removeAttribute("hidden");
     document.querySelector(".devpill").removeAttribute("hidden");

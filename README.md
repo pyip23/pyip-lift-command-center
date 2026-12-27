@@ -9,10 +9,11 @@ Standard bar: 20 kg / 44 lb.
 ## How it works
 
 - `index.html` is the live dashboard. It reads the log from a published Google Sheet
-  (fed by the Google Form) on every page load - no server, no login, no hardcoded data.
-- `dashboard.html` is the staging copy. It is the same file as `index.html` except for
+  (fed by the Gemini logging chat) on every page load - no server, no login, no
+  hardcoded data.
+- `staging.html` is the staging copy. It is the same file as `index.html` except for
   one line: `const STAGING = true`, which turns on the DEV banner and the DEV pill.
-  Open it at `https://<your-username>.github.io/<repo-name>/dashboard.html` to try
+  Open it at `https://<your-username>.github.io/<repo-name>/staging.html` to try
   changes before they go into `index.html`.
 - You can also preview the staging banner on any copy of the page by adding `?dev=1`
   to the URL, e.g. `https://<your-username>.github.io/<repo-name>/index.html?dev=1`.
@@ -23,7 +24,8 @@ Standard bar: 20 kg / 44 lb.
 | File | Purpose |
 |---|---|
 | `index.html` | The live hosted dashboard |
-| `dashboard.html` | Staging copy, identical except the `STAGING` flag |
+| `staging.html` | Staging copy, identical except the `STAGING` flag |
+| `dashboard.html` | Optional redirect to `staging.html` for old links; safe to delete |
 | `assets/` | Logo/favicon and the three lift illustrations |
 | `README.md` | This file |
 
@@ -35,7 +37,8 @@ Standard bar: 20 kg / 44 lb.
    and change:
    - `SHEET_CSV` - your Google Sheet, published to the web as CSV
      (File > Share > Publish to the web > CSV).
-   - `FORM_URL` - the Google Form your sessions are logged through.
+   - `LOG_URL` - the link the "Log a session" button opens (the Gemini chat used to
+     record sessions).
    - `bar` - your bar weight in kg and lb.
    - `plates` - the plates you have, per side. The smallest plate must divide evenly
      into every other plate (e.g. 25, 20, 10, 5, 2.5, 1, 0.5).
@@ -44,8 +47,8 @@ Standard bar: 20 kg / 44 lb.
      illustration in `assets/`.
    - `SNAP_STEP` - the increment recommendations are rounded to (5 by default).
    - `VERSION` - the label shown on the badge in the header.
-3. Keep the sheet published to the web. New form submissions show up on the next
-   page load.
+3. Keep the sheet published to the web. Sessions logged through the Gemini chat show
+   up on the next page load.
 
 ## Notes on the numbers
 
