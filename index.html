@@ -24,11 +24,13 @@
   .changelogbody b{display:block;margin-bottom:6px;letter-spacing:.06em;text-transform:uppercase;color:var(--txt)}
   .changelogbody ul{margin:0;padding-left:16px}
   .changelogbody li{margin-bottom:6px;color:var(--muted)}
+  .vdate{color:var(--accent);font-size:11px;font-weight:600}
   .older{margin-top:10px}
   .older summary{color:var(--muted);font-size:12px;font-weight:600}
   .older ul{margin-top:8px}
   h1{margin:0;font-size:22px;letter-spacing:.3px}
   .sub{color:var(--muted);font-size:13px;margin-top:4px}
+  .tagline{color:#c6d0d8;font-size:13px;margin-top:3px}
 
   nav{display:flex;gap:10px;flex-wrap:wrap;padding:12px 24px;background:#12181e;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
   nav a,nav button{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--txt);text-decoration:none;font-size:13px;font-weight:600;cursor:pointer}
@@ -72,7 +74,7 @@
 
   .badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;background:var(--card2);border:1px solid var(--line);color:var(--muted)}
 
-  .headline{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .headline{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
   .kv{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
   .kv small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
   .big{font-size:26px;font-weight:700}
@@ -80,7 +82,6 @@
 
   .loads{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
   .targetbox{border-color:#2f6a48}
-  .loadtitle{margin:12px 0 6px;font-size:13px;color:var(--good);letter-spacing:.04em;text-transform:uppercase}
   .history{margin-top:14px}
   .histhead{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
   details{margin-top:8px}
@@ -107,7 +108,9 @@
   .p5{background:#4a5561} .p1{background:#8d97a2} .p05{background:#a8b2bb}
   .bar{background:#3b4651;border:1px solid var(--line);border-radius:6px;padding:8px 12px;font-size:12px;font-weight:600}
   .note{color:var(--muted);font-size:12px;margin-top:10px}
-  .error{background:#fff4f4;border:1px solid #e6b3b3;color:#8b2b2b;border-radius:14px;padding:18px;margin-bottom:22px}
+  .error{background:#fff4f4;border:1px solid #e6b3b3;color:#8b2b2b;border-radius:14px;padding:18px;margin-bottom:22px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  .errorimg{width:min(130px,30vw);flex:none}
+  .error .note{color:#7a3b3b}
   .mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
   footer{padding:16px 24px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
 
@@ -154,6 +157,7 @@
     <img class="logo" src="assets/face2.png" alt="PYIP Lift Command Center logo">
     <div>
       <h1>PYIP Lift Command Center</h1>
+      <div class="tagline">Your maxes, today's working weight, and the plates to build it</div>
       <div class="sub">Last updated <span id="updated"></span></div>
     </div>
   </div>
@@ -162,19 +166,19 @@
     <div class="changelogbody">
       <b>Change log</b>
       <ul>
-        <li><b>v2.6.0</b> - staging page renamed to staging.html, "Log a session" now opens the Gemini chat, change log collapses older entries.</li>
-        <li><b>v2.5.0</b> - cleanup for sharing: one CONFIG block at the top, safer CSV parsing, lift-name matching with aliases, empty-lift guard, the staging banner is now a flag so staging.html and index.html are the same file.</li>
+        <li><b>v2.6.0</b> <span class="vdate">2026-12-27</span> - staging page renamed to staging.html, "Log a session" now opens the Gemini chat, change log collapses older entries and every entry is dated.</li>
+        <li><b>v2.5.0</b> <span class="vdate">2026-12-26</span> - cleanup for sharing: one CONFIG block at the top, safer CSV parsing, lift-name matching with aliases, empty-lift guard, the staging banner is now a flag so staging.html and index.html are the same file.</li>
       </ul>
       <details class="older">
         <summary>Older updates (7)</summary>
         <ul>
-          <li><b>v2.4.0</b> - working weight recommendations snap to 5 kg steps (RPE 9/8/7/6 ladder); range table rows shaded instead of described.</li>
-          <li><b>v2.3.0</b> - lift illustrations in each section and in the summary tiles; image backgrounds made transparent.</li>
-          <li><b>v2.2.0</b> - PYIP branding: logo in the header, face2 as the favicon.</li>
-          <li><b>v2.1.0</b> - half-plate support (0.5 kg increments) and true kg→lb conversion shown as the headline number.</li>
-          <li><b>v2.0.0</b> - summary tile strip, sections open on demand, lift-colored nav buttons, scroll fix, Accessories and Log a session colors.</li>
-          <li><b>v1.1.0</b> - data pulled live from the published Google Sheet; lb unit parsing fix; lb columns added; "normal" variation label.</li>
-          <li><b>v1.0.0</b> - first version: three lifts, max → RPE 7 recommendation, per-side plate math.</li>
+          <li><b>v2.4.0</b> <span class="vdate">2026-12-25</span> - working weight recommendations snap to 5 kg steps (RPE 9/8/7/6 ladder); range table rows shaded instead of described.</li>
+          <li><b>v2.3.0</b> <span class="vdate">2026-12-25</span> - lift illustrations in each section and in the summary tiles; image backgrounds made transparent.</li>
+          <li><b>v2.2.0</b> <span class="vdate">2026-12-24</span> - PYIP branding: logo in the header, face2 as the favicon.</li>
+          <li><b>v2.1.0</b> <span class="vdate">2026-12-24</span> - half-plate support (0.5 kg increments) and true kg→lb conversion shown as the headline number.</li>
+          <li><b>v2.0.0</b> <span class="vdate">2026-12-24</span> - summary tile strip, sections open on demand, lift-colored nav buttons, scroll fix, Accessories and Log a session colors.</li>
+          <li><b>v1.1.0</b> <span class="vdate">2026-12-15</span> - data pulled live from the published Google Sheet; lb unit parsing fix; lb columns added; "normal" variation label.</li>
+          <li><b>v1.0.0</b> <span class="vdate">2026-12-13</span> - first version: three lifts, max → RPE 7 recommendation, per-side plate math.</li>
         </ul>
       </details>
     </div>
@@ -460,14 +464,11 @@ function liftSection(lift) {
       <img class="liftimg" src="assets/${lift.img}" alt="${lift.name} illustration">
       <h2>${lift.name}</h2>
     </div>
-    <div class="note" style="margin-top:0">Best completed set on record: ${max.detail} on ${max.date}</div>
-
     <div class="headline">
       <div class="kv"><small>RPE 10 - heaviest you've completed</small>
         <div class="big">${fmt(maxKgLoad.total)} kg <span style="color:var(--muted)">/</span> ${fmtLb(toLb(maxKg))} lb</div>
-        <div class="note">${maxKgLoad.total === maxKg ? `Logged exactly as ${fmt(maxKg)} kg - it loads with the plates you have. Reference only - this is not today's target.` : `Entered as ${fmt(maxKg)} kg; rounded to a weight that actually fits plates. Reference only - this is not today's target.`}</div>
+        <div class="note">${max.detail} on ${max.date}${maxKgLoad.total !== maxKg ? ` - rounded to ${fmt(maxKgLoad.total)} kg so it fits the plates you have` : ""}</div>
 
-        <h3 class="loadtitle">Plate setup for this max (reference)</h3>
         <div class="loads">
           ${loadBox(maxKgLoad, "kg", maxKg)}
           ${loadBox(maxLbLoad, "lb", toLb(maxKg))}
@@ -479,7 +480,6 @@ function liftSection(lift) {
         <div class="big">${fmt(w7kg.total)} kg <span style="color:var(--muted)">/</span> ${fmtLb(toLb(w7kg.total))} lb</div>
         <div class="note">About 3 reps left in the tank.</div>
 
-        <h3 class="loadtitle">Plate setup for this working weight</h3>
         <div class="loads">
           ${loadBox(w7kg, "kg", w7kg.total)}
           ${loadBox(w7lb, "lb", toLb(w7kg.total))}
@@ -643,10 +643,13 @@ async function main() {
     const fromFile = location.protocol === "file:";
     document.getElementById("sections").innerHTML = `
       <div class="error">
-        <b>Could not load your lifting log from Google Sheets.</b>
-        <p class="note">${fromFile
-          ? "You opened this page as a local file, and browsers block a file:// page from fetching data from another site. Serve the folder with any local web server instead - for example <span class=\"mono\">python -m http.server 8000</span> - then open <span class=\"mono\">http://localhost:8000/</span>."
-          : "The dashboard reads the published sheet directly, so nothing is shown until that link works. Check that the sheet is still published to the web (File > Share > Publish to the web > CSV) and that the link in the page matches it."}</p>
+        <img class="errorimg" src="assets/error.png" alt="Cartoon face with crossed-out eyes - the log could not be loaded">
+        <div>
+          <b>Could not load your lifting log from Google Sheets.</b>
+          <p class="note">${fromFile
+            ? "You opened this page as a local file, and browsers block a file:// page from fetching data from another site. Serve the folder with any local web server instead - for example <span class=\"mono\">python -m http.server 8000</span> - then open <span class=\"mono\">http://localhost:8000/</span>."
+            : "The dashboard reads the published sheet directly, so nothing is shown until that link works. Check that the sheet is still published to the web (File > Share > Publish to the web > CSV) and that the link in the page matches it."}</p>
+        </div>
       </div>`;
     document.getElementById("accessoryRows").innerHTML = "";
   }

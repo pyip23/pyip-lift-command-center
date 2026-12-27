@@ -82,7 +82,6 @@
 
   .loads{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
   .targetbox{border-color:#2f6a48}
-  .loadtitle{margin:12px 0 6px;font-size:13px;color:var(--good);letter-spacing:.04em;text-transform:uppercase}
   .history{margin-top:14px}
   .histhead{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
   details{margin-top:8px}
@@ -109,7 +108,9 @@
   .p5{background:#4a5561} .p1{background:#8d97a2} .p05{background:#a8b2bb}
   .bar{background:#3b4651;border:1px solid var(--line);border-radius:6px;padding:8px 12px;font-size:12px;font-weight:600}
   .note{color:var(--muted);font-size:12px;margin-top:10px}
-  .error{background:#fff4f4;border:1px solid #e6b3b3;color:#8b2b2b;border-radius:14px;padding:18px;margin-bottom:22px}
+  .error{background:#fff4f4;border:1px solid #e6b3b3;color:#8b2b2b;border-radius:14px;padding:18px;margin-bottom:22px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  .errorimg{width:min(130px,30vw);flex:none}
+  .error .note{color:#7a3b3b}
   .mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
   footer{padding:16px 24px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
 
@@ -466,7 +467,7 @@ function liftSection(lift) {
     <div class="headline">
       <div class="kv"><small>RPE 10 - heaviest you've completed</small>
         <div class="big">${fmt(maxKgLoad.total)} kg <span style="color:var(--muted)">/</span> ${fmtLb(toLb(maxKg))} lb</div>
-        <div class="note">${max.detail} on ${max.date}${maxKgLoad.total !== maxKg ? ` - rounded to ${fmt(maxKgLoad.total)} kg so it fits the plates you have` : ""}. Reference only, not today's target.</div>
+        <div class="note">${max.detail} on ${max.date}${maxKgLoad.total !== maxKg ? ` - rounded to ${fmt(maxKgLoad.total)} kg so it fits the plates you have` : ""}</div>
 
         <div class="loads">
           ${loadBox(maxKgLoad, "kg", maxKg)}
@@ -642,10 +643,13 @@ async function main() {
     const fromFile = location.protocol === "file:";
     document.getElementById("sections").innerHTML = `
       <div class="error">
-        <b>Could not load your lifting log from Google Sheets.</b>
-        <p class="note">${fromFile
-          ? "You opened this page as a local file, and browsers block a file:// page from fetching data from another site. Serve the folder with any local web server instead - for example <span class=\"mono\">python -m http.server 8000</span> - then open <span class=\"mono\">http://localhost:8000/</span>."
-          : "The dashboard reads the published sheet directly, so nothing is shown until that link works. Check that the sheet is still published to the web (File > Share > Publish to the web > CSV) and that the link in the page matches it."}</p>
+        <img class="errorimg" src="assets/error.png" alt="Cartoon face with crossed-out eyes - the log could not be loaded">
+        <div>
+          <b>Could not load your lifting log from Google Sheets.</b>
+          <p class="note">${fromFile
+            ? "You opened this page as a local file, and browsers block a file:// page from fetching data from another site. Serve the folder with any local web server instead - for example <span class=\"mono\">python -m http.server 8000</span> - then open <span class=\"mono\">http://localhost:8000/</span>."
+            : "The dashboard reads the published sheet directly, so nothing is shown until that link works. Check that the sheet is still published to the web (File > Share > Publish to the web > CSV) and that the link in the page matches it."}</p>
+        </div>
       </div>`;
     document.getElementById("accessoryRows").innerHTML = "";
   }
