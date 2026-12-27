@@ -24,6 +24,7 @@
   .changelogbody b{display:block;margin-bottom:6px;letter-spacing:.06em;text-transform:uppercase;color:var(--txt)}
   .changelogbody ul{margin:0;padding-left:16px}
   .changelogbody li{margin-bottom:6px;color:var(--muted)}
+  .vdate{color:var(--accent);font-size:11px;font-weight:600}
   .older{margin-top:10px}
   .older summary{color:var(--muted);font-size:12px;font-weight:600}
   .older ul{margin-top:8px}
@@ -73,13 +74,13 @@
 
   .badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;background:var(--card2);border:1px solid var(--line);color:var(--muted)}
 
-  .headline{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .headline{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
   .kv{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
   .kv small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
   .big{font-size:26px;font-weight:700}
   .num{font-size:20px;font-weight:600}
 
-  .loads{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+  .loads{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
   .targetbox{border-color:#2f6a48}
   .loadtitle{margin:12px 0 6px;font-size:13px;color:var(--good);letter-spacing:.04em;text-transform:uppercase}
   .history{margin-top:14px}
@@ -164,19 +165,19 @@
     <div class="changelogbody">
       <b>Change log</b>
       <ul>
-        <li><b>v2.6.0</b> - staging page renamed to staging.html, "Log a session" now opens the Gemini chat, change log collapses older entries.</li>
-        <li><b>v2.5.0</b> - cleanup for sharing: one CONFIG block at the top, safer CSV parsing, lift-name matching with aliases, empty-lift guard, the staging banner is now a flag so staging.html and index.html are the same file.</li>
+        <li><b>v2.6.0</b> <span class="vdate">2026-12-27</span> - staging page renamed to staging.html, "Log a session" now opens the Gemini chat, change log collapses older entries and every entry is dated.</li>
+        <li><b>v2.5.0</b> <span class="vdate">2026-12-26</span> - cleanup for sharing: one CONFIG block at the top, safer CSV parsing, lift-name matching with aliases, empty-lift guard, the staging banner is now a flag so staging.html and index.html are the same file.</li>
       </ul>
       <details class="older">
         <summary>Older updates (7)</summary>
         <ul>
-          <li><b>v2.4.0</b> - working weight recommendations snap to 5 kg steps (RPE 9/8/7/6 ladder); range table rows shaded instead of described.</li>
-          <li><b>v2.3.0</b> - lift illustrations in each section and in the summary tiles; image backgrounds made transparent.</li>
-          <li><b>v2.2.0</b> - PYIP branding: logo in the header, face2 as the favicon.</li>
-          <li><b>v2.1.0</b> - half-plate support (0.5 kg increments) and true kg→lb conversion shown as the headline number.</li>
-          <li><b>v2.0.0</b> - summary tile strip, sections open on demand, lift-colored nav buttons, scroll fix, Accessories and Log a session colors.</li>
-          <li><b>v1.1.0</b> - data pulled live from the published Google Sheet; lb unit parsing fix; lb columns added; "normal" variation label.</li>
-          <li><b>v1.0.0</b> - first version: three lifts, max → RPE 7 recommendation, per-side plate math.</li>
+          <li><b>v2.4.0</b> <span class="vdate">2026-12-25</span> - working weight recommendations snap to 5 kg steps (RPE 9/8/7/6 ladder); range table rows shaded instead of described.</li>
+          <li><b>v2.3.0</b> <span class="vdate">2026-12-25</span> - lift illustrations in each section and in the summary tiles; image backgrounds made transparent.</li>
+          <li><b>v2.2.0</b> <span class="vdate">2026-12-24</span> - PYIP branding: logo in the header, face2 as the favicon.</li>
+          <li><b>v2.1.0</b> <span class="vdate">2026-12-24</span> - half-plate support (0.5 kg increments) and true kg→lb conversion shown as the headline number.</li>
+          <li><b>v2.0.0</b> <span class="vdate">2026-12-24</span> - summary tile strip, sections open on demand, lift-colored nav buttons, scroll fix, Accessories and Log a session colors.</li>
+          <li><b>v1.1.0</b> <span class="vdate">2026-12-15</span> - data pulled live from the published Google Sheet; lb unit parsing fix; lb columns added; "normal" variation label.</li>
+          <li><b>v1.0.0</b> <span class="vdate">2026-12-13</span> - first version: three lifts, max → RPE 7 recommendation, per-side plate math.</li>
         </ul>
       </details>
     </div>
@@ -462,12 +463,10 @@ function liftSection(lift) {
       <img class="liftimg" src="assets/${lift.img}" alt="${lift.name} illustration">
       <h2>${lift.name}</h2>
     </div>
-    <div class="note" style="margin-top:0">Best completed set on record: ${max.detail} on ${max.date}</div>
-
     <div class="headline">
       <div class="kv"><small>RPE 10 - heaviest you've completed</small>
         <div class="big">${fmt(maxKgLoad.total)} kg <span style="color:var(--muted)">/</span> ${fmtLb(toLb(maxKg))} lb</div>
-        <div class="note">${maxKgLoad.total === maxKg ? `Logged exactly as ${fmt(maxKg)} kg - it loads with the plates you have. Reference only - this is not today's target.` : `Entered as ${fmt(maxKg)} kg; rounded to a weight that actually fits plates. Reference only - this is not today's target.`}</div>
+        <div class="note">${max.detail} on ${max.date}${maxKgLoad.total !== maxKg ? ` - rounded to ${fmt(maxKgLoad.total)} kg so it fits the plates you have` : ""}. Reference only, not today's target.</div>
 
         <div class="loads">
           ${loadBox(maxKgLoad, "kg", maxKg)}
