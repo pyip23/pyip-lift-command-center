@@ -225,7 +225,10 @@
       some weights cannot be built.
    4. lifts      the three main lifts. "name" is what you type in the
       Lift column of the sheet; "aliases" are other spellings accepted.
-   5. STAGING    true = show the DEV banner (staging.html),
+   5. repPct     the table in DATA that turns a set of N reps into an
+                estimated 1RM, so a 5-rep set counts for more than a single.
+   6. SNAP_STEP  the kg increment recommendations are rounded to (5 by default).
+   7. STAGING    true = show the DEV banner (staging.html),
                  false = the live page (index.html). Nothing else differs.
    --------------------------------------------------------------------- */
 const SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT9exUBbkSy3G2tYAUYWdrLP-OIezDdQKF9meU3hXGWBy92Nnns8fZ0mWKPT1ubKv7gGb3PDWFOy7b4/pub?gid=1507570923&single=true&output=csv";

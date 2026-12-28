@@ -162,16 +162,17 @@
     </div>
   </div>
   <details class="changelog">
-    <summary class="version" id="version">v2.6.0</summary>
+    <summary class="version" id="version">v2.7.0</summary>
     <div class="changelogbody">
       <b>Change log</b>
       <ul>
+        <li><b>v2.7.0</b> <span class="vdate">2026-12-28</span> - reps now count: each set is converted into an estimated 1RM (5 reps at 91 kg is a bigger lift than a single at 91 kg) and the RPE 7 target is built from that estimate, capped at the heaviest weight you have actually completed.</li>
         <li><b>v2.6.0</b> <span class="vdate">2026-12-27</span> - staging page renamed to staging.html, "Log a session" now opens the Gemini chat, change log collapses older entries and every entry is dated.</li>
-        <li><b>v2.5.0</b> <span class="vdate">2026-12-26</span> - cleanup for sharing: one CONFIG block at the top, safer CSV parsing, lift-name matching with aliases, empty-lift guard, the staging banner is now a flag so staging.html and index.html are the same file.</li>
       </ul>
       <details class="older">
-        <summary>Older updates (7)</summary>
+        <summary>Older updates (8)</summary>
         <ul>
+          <li><b>v2.5.0</b> <span class="vdate">2026-12-26</span> - cleanup for sharing: one CONFIG block at the top, safer CSV parsing, lift-name matching with aliases, empty-lift guard, the staging banner is now a flag so staging.html and index.html are the same file.</li>
           <li><b>v2.4.0</b> <span class="vdate">2026-12-25</span> - working weight recommendations snap to 5 kg steps (RPE 9/8/7/6 ladder); range table rows shaded instead of described.</li>
           <li><b>v2.3.0</b> <span class="vdate">2026-12-25</span> - lift illustrations in each section and in the summary tiles; image backgrounds made transparent.</li>
           <li><b>v2.2.0</b> <span class="vdate">2026-12-24</span> - PYIP branding: logo in the header, face2 as the favicon.</li>
@@ -224,23 +225,30 @@
       some weights cannot be built.
    4. lifts      the three main lifts. "name" is what you type in the
       Lift column of the sheet; "aliases" are other spellings accepted.
-   5. STAGING    true = show the DEV banner (staging.html),
+   5. repPct     the table in DATA that turns a set of N reps into an
+                estimated 1RM, so a 5-rep set counts for more than a single.
+   6. SNAP_STEP  the kg increment recommendations are rounded to (5 by default).
+   7. STAGING    true = show the DEV banner (staging.html),
                  false = the live page (index.html). Nothing else differs.
    --------------------------------------------------------------------- */
 const SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT9exUBbkSy3G2tYAUYWdrLP-OIezDdQKF9meU3hXGWBy92Nnns8fZ0mWKPT1ubKv7gGb3PDWFOy7b4/pub?gid=1507570923&single=true&output=csv";
 const LOG_URL   = "https://gemini.google.com/app/3e6f3b7b2294d32c";
-const VERSION   = "v2.6.0";
+const VERSION   = "v2.7.0";
 const STAGING   = false;  // staging.html uses true
 // you can also preview the staging banner on any copy by adding ?dev=1 to the URL
 const DEV_MODE  = STAGING || /[?&]dev=1/.test(location.search);
 const SNAP_STEP = 5;   // recommendations snap to this many kg so the bar is easy to load
 
-// Maxes are the heaviest completed set on record - no separate 1RM test is
-// needed; the highest weight you actually finished is the RPE 10.
+// A "max" is the heaviest set you actually completed. Reps matter: 91 kg for
+// 5 reps is a bigger lift than 91 kg for 1 rep, so every logged set is also
+// converted into an estimated 1RM using the rep table below, and the working
+// weight is taken from that estimate (capped at the heaviest you have done).
 const DATA = {
   updated: "",
   bar: { kg: 20, lb: 44 },
   pct: { 10: 1.00, 9: 0.90, 8: 0.85, 7: 0.80, 6: 0.75 },
+  // typical share of a true 1RM a set of N reps represents
+  repPct: { 1: 1.00, 2: 0.95, 3: 0.93, 4: 0.90, 5: 0.88, 6: 0.85, 7: 0.83, 8: 0.80, 9: 0.78, 10: 0.75 },
   plates: { kg: [25, 20, 15, 10, 5, 2.5, 1, 0.5], lb: [45, 35, 25, 10, 5, 2.5] },
   lifts: [
     { key: "bench",    name: "Bench Press",  img: "benchpress.png", aliases: ["bench"] },
@@ -355,15 +363,34 @@ function isMainLift(lift, sessionLift) {
   return lift.name.toLowerCase() === name || lift.aliases.some(a => a === name);
 }
 
-// heaviest completed set on record = that lift's RPE 10
+// turn any logged set into an estimated 1RM: the more reps you finished at a
+// weight, the higher the real max behind it (5 reps at 88% of 1RM, etc.)
+function estOneRepMax(weight, reps) {
+  const pct = DATA.repPct[reps] || Math.max(0.60, 1 - 0.025 * (reps - 1));
+  return weight / pct;
+}
+
+// RPE 7 target = 80% of the estimated 1RM, snapped to SNAP_STEP, but never
+// above the heaviest weight you have actually completed.
+function targetWeight(max) {
+  return Math.min(max.kg, snap(max.est1rm * DATA.pct[7]));
+}
+
+// heaviest completed set on record, plus the 1RM implied by every set
 function maxFor(lift) {
-  let best = 0, when = "", detail = "";
+  let best = 0, when = "", detail = "", reps = 1, est = 0, estDetail = "";
   for (const s of DATA.sessions) {
     if (!isMainLift(lift, s.lift)) continue;
+    const r = s.reps || 1;
     const top = Math.max(...s.kg);
-    if (top > best) { best = top; when = s.date; detail = `${s.sets}×${s.reps} at ${fmt(top)} kg (${normVar(s.variation)})`; }
+    const implied = estOneRepMax(top, r);
+    if (implied > est) { est = implied; estDetail = `${s.sets}×${s.reps} at ${fmt(Math.round(top))} kg`; }
+    if (top > best) {
+      best = top; reps = r; when = s.date;
+      detail = `${s.sets}×${s.reps} at ${fmt(top)} kg (${normVar(s.variation)})`;
+    }
   }
-  return { kg: best, date: when, detail };
+  return { kg: best, reps, date: when, detail, est1rm: Math.max(est, best), estDetail };
 }
 
 // quick-glance tile: max + RPE 7 target for each main lift
@@ -379,7 +406,7 @@ function summaryTile(lift) {
       <button class="tilebtn" data-target="${lift.key}">Details &amp; history</button>
     </div>`;
   }
-  const target = loadable(snap(max.kg * DATA.pct[7]), DATA.bar.kg, DATA.plates.kg);
+  const target = loadable(targetWeight(max), DATA.bar.kg, DATA.plates.kg);
   return `<div class="tile ${lift.key}">
     <div class="tilehead">
       <img class="tileimg" src="assets/${lift.img}" alt="${lift.name} illustration">
@@ -410,9 +437,11 @@ function liftSection(lift) {
   const maxKgLoad = loadable(maxKg, DATA.bar.kg, DATA.plates.kg);
   const maxLbLoad = loadable(toLb(maxKg), DATA.bar.lb, DATA.plates.lb);
 
-  // recommendations snap to SNAP_STEP kg. The target (RPE 7) sets the ladder,
-  // and each level steps by SNAP_STEP kg, capped at the lift's max.
-  const w7kg = loadable(snap(maxKg * DATA.pct[7]), DATA.bar.kg, DATA.plates.kg);
+  // The RPE 7 target comes from the estimated 1RM (reps counted), snapped to
+  // SNAP_STEP and capped at the heaviest weight you have actually completed.
+  // The rest of the ladder steps by SNAP_STEP from that target.
+  const est1rm = max.est1rm;
+  const w7kg = loadable(targetWeight(max), DATA.bar.kg, DATA.plates.kg);
   // lb shown is the closest loadable weight to the kg target, so the two sides agree
   const w7lb = loadable(toLb(w7kg.total), DATA.bar.lb, DATA.plates.lb);
 
@@ -467,7 +496,7 @@ function liftSection(lift) {
     <div class="headline">
       <div class="kv"><small>RPE 10 - heaviest you've completed</small>
         <div class="big">${fmt(maxKgLoad.total)} kg <span style="color:var(--muted)">/</span> ${fmtLb(toLb(maxKg))} lb</div>
-        <div class="note">${max.detail} on ${max.date}${maxKgLoad.total !== maxKg ? ` - rounded to ${fmt(maxKgLoad.total)} kg so it fits the plates you have` : ""}</div>
+        <div class="note">${max.detail} on ${max.date}${maxKgLoad.total !== maxKg ? ` - rounded to ${fmt(maxKgLoad.total)} kg so it fits the plates you have` : ""}${est1rm > maxKg + 0.5 ? `<br>Estimated 1RM: about ${fmt(Math.round(est1rm))} kg, from your ${max.estDetail} set.` : ""}</div>
 
         <div class="loads">
           ${loadBox(maxKgLoad, "kg", maxKg)}
@@ -478,7 +507,9 @@ function liftSection(lift) {
       <div class="kv targetbox">
         <small>RPE 7 - recommended working weight</small>
         <div class="big">${fmt(w7kg.total)} kg <span style="color:var(--muted)">/</span> ${fmtLb(toLb(w7kg.total))} lb</div>
-        <div class="note">About 3 reps left in the tank.</div>
+        <div class="note">About 3 reps left in the tank. ${est1rm > maxKg + 0.5
+          ? `Based on an estimated 1RM of ${fmt(Math.round(est1rm))} kg - ${max.estDetail} is a bigger lift than a single at that weight.`
+          : "80% of your heaviest completed set."}</div>
 
         <div class="loads">
           ${loadBox(w7kg, "kg", w7kg.total)}
